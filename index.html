@@ -490,6 +490,7 @@
             <span id="audio-cut-window-label" class="text-[10px] font-mono font-bold text-emerald-400">00:00 — 00:30 (30d)</span>
           </div>
 
+          <!-- Draggable Waveform Container -->
           <div id="waveform-scrubber-box" class="relative h-16 w-full bg-obsidian-950 rounded-xl border border-white/10 overflow-hidden select-none cursor-ew-resize">
             <canvas id="audio-waveform-canvas" width="420" height="64" class="w-full h-full block"></canvas>
             <div id="waveform-selection-window" class="absolute top-0 bottom-0 bg-crimson-500/25 border-x-2 border-amber-400 flex items-center justify-between px-1" style="left: 0%; width: 50%;">
@@ -543,7 +544,7 @@
         <audio id="bg-audio-element" class="hidden"></audio>
       </div>
 
-      <!-- WORKSPACE C: BANK DATA MATERI & EXCEL TEMPLATE -->
+      <!-- WORKSPACE C: BANK DATA MATERI & EXCEL TEMPLATE (HUKUM, WIRAUSAHA, PENDIDIKAN) -->
       <div id="workspace-bank" class="hidden glass-panel rounded-2xl p-4 space-y-3.5">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -628,7 +629,7 @@
     <!-- COLUMN 2 (4 COLS): LIVE 2-SLIDE VISUAL STUDIO & VIDEO/PNG EXPORTER -->
     <section class="lg:col-span-4 flex flex-col items-center">
       <div class="glass-panel rounded-2xl p-3.5 w-full flex flex-col items-center">
-        <!-- Ratio & Multi-Logo Bar -->
+        <!-- Ratio & Logo Bar -->
         <div class="w-full flex items-center justify-between gap-2 mb-2">
           <div class="flex items-center bg-obsidian-900 p-1 rounded-xl border border-white/10">
             <button onclick="setAspectRatio('ig-portrait')" id="btn-ig-portrait" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-crimson-600 text-white shadow cursor-pointer">IG 4:5</button>
@@ -638,22 +639,19 @@
 
           <div class="flex items-center gap-1 flex-wrap">
             <button onclick="toggleHeaderCounter()" id="toggle-counter" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-white/10 text-amber-300 border border-amber-500/30 cursor-pointer" title="Tampilkan / Hapus nomor slide 01/02">01/02</button>
-            <button onclick="triggerLogoSlotUpload(0)" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-crimson-600 hover:bg-crimson-500 text-white shadow cursor-pointer" title="Upload Logo 1">+ Logo 1</button>
-            <button onclick="triggerLogoSlotUpload(1)" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-crimson-600 hover:bg-crimson-500 text-white shadow cursor-pointer" title="Upload Logo 2">+ Logo 2</button>
-            <button onclick="triggerLogoSlotUpload(2)" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-crimson-600 hover:bg-crimson-500 text-white shadow cursor-pointer" title="Upload Logo 3">+ Logo 3</button>
-            <button onclick="toggleCustomLogoTransparent()" id="btn-logo-transparent" class="hidden px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-600/25 text-emerald-300 border border-emerald-500/40 cursor-pointer" title="Otomatis hapus background putih pada logo aktif">Transparan</button>
+            <select id="preset-logo-select" onchange="selectPresetLogo(this.value)" class="bg-obsidian-950 border border-white/15 rounded-lg px-1.5 py-1 text-[10px] font-bold text-amber-300 cursor-pointer" title="Pilih logo bawaan">
+              <option value="">+ Pilih Logo</option>
+              <option value="gmn">🛡️ Logo GMN</option>
+              <option value="psi">🐘 Logo PSI Tbk</option>
+              <option value="nusantara">🇮🇩 Garuda Nusantara</option>
+              <option value="hukum">⚖️ Pilar Hukum</option>
+            </select>
+            <button onclick="document.getElementById('custom-logo-input').click()" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-crimson-600 hover:bg-crimson-500 text-white shadow cursor-pointer">Upload</button>
+            <button onclick="toggleCustomLogoTransparent()" id="btn-logo-transparent" class="hidden px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-600/25 text-emerald-300 border border-emerald-500/40 cursor-pointer" title="Otomatis hapus background putih pada logo">Transparan</button>
             <button onclick="toggleLogoLock()" id="btn-logo-lock" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 cursor-pointer" title="Kunci atau buka geser letak untuk semua logo">🔓 Geser Bebas</button>
-            <input type="file" id="custom-logo-input" accept="image/*" multiple class="hidden" onchange="handleCustomLogoUpload(event)" />
+            <button onclick="removeCustomLogo()" id="btn-logo-remove" class="hidden px-1.5 py-1 rounded-lg text-[10px] font-bold bg-rose-600/25 text-rose-300 border border-rose-500/40 cursor-pointer" title="Hapus Logo">✕</button>
+            <input type="file" id="custom-logo-input" accept="image/*" class="hidden" onchange="handleCustomLogoUpload(event)" />
           </div>
-        </div>
-
-        <!-- 3-LOGO GUI SLOTS PANEL -->
-        <div id="uploaded-logos-bar" class="w-full bg-obsidian-950/90 border border-white/10 rounded-xl p-2 mb-2 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[9px] font-extrabold uppercase tracking-wider text-amber-400">3 Slot Logo di Monitor</span>
-            <button onclick="clearAllUploadedLogos()" id="btn-clear-all-logos" class="hidden px-1.5 py-0.5 rounded bg-rose-600/20 hover:bg-rose-600/35 text-rose-300 text-[9px] font-bold shrink-0 cursor-pointer" title="Hapus semua logo">Hapus Semua</button>
-          </div>
-          <div id="uploaded-logos-list" class="grid grid-cols-3 gap-1.5"></div>
         </div>
 
         <!-- FREE-MOVE LOGO SCALE & POSITION CONTROLS (UP TO 250%) -->
@@ -725,15 +723,9 @@
               <path d="M42 144l18-54 48-12 36 30 6 36h-21l-6-24-33 6-15 18H42z"/>
             </svg>
 
-            <!-- 3 Draggable Free-Position Uploaded Logos -->
-            <div id="draggable-custom-logo" data-logo-slot="0" class="hidden absolute z-30 select-none touch-none" style="left: 16px; top: 14px; cursor: grab;" title="Logo 1 — Seret untuk memindahkan posisi">
-              <img id="custom-logo-img" src="" alt="Logo 1" draggable="false" class="block object-contain pointer-events-none" style="height: 34px; width: auto;" />
-            </div>
-            <div id="draggable-custom-logo-1" data-logo-slot="1" class="hidden absolute z-30 select-none touch-none" style="left: 62px; top: 14px; cursor: grab;" title="Logo 2 — Seret untuk memindahkan posisi">
-              <img id="custom-logo-img-1" src="" alt="Logo 2" draggable="false" class="block object-contain pointer-events-none" style="height: 34px; width: auto;" />
-            </div>
-            <div id="draggable-custom-logo-2" data-logo-slot="2" class="hidden absolute z-30 select-none touch-none" style="left: 108px; top: 14px; cursor: grab;" title="Logo 3 — Seret untuk memindahkan posisi">
-              <img id="custom-logo-img-2" src="" alt="Logo 3" draggable="false" class="block object-contain pointer-events-none" style="height: 34px; width: auto;" />
+            <!-- Draggable Free-Position Uploaded Logo -->
+            <div id="draggable-custom-logo" class="hidden absolute z-30 select-none touch-none" style="left: 16px; top: 14px; cursor: grab;" title="Seret untuk memindahkan posisi logo">
+              <img id="custom-logo-img" src="" alt="Logo" draggable="false" class="block object-contain pointer-events-none" style="height: 34px; width: auto;" />
             </div>
 
             <!-- Top Header Bar: Slide Counter -->
@@ -976,7 +968,7 @@
   </div>
 
   <script>
-    // 1. BRAND COLOR THEMES
+    // 1. BRAND COLOR THEMES (GMN Crimson Shield + PSI Super Tbk Black/Red/White)
     const BRAND_THEMES = [
       { id: 'gmn-crimson', name: 'GMN Crimson Shield', bg: 'linear-gradient(145deg, #dc2626 0%, #991b1b 58%, #18181b 100%)', text: '#ffffff', accent: '#fbbf24', pattern: 'pattern-grid', isDark: true },
       { id: 'psi-charcoal', name: 'PSI Super Tbk Black', bg: 'linear-gradient(155deg, #09090b 0%, #18181b 60%, #7f1d1d 100%)', text: '#ffffff', accent: '#ef4444', pattern: 'pattern-diagonal', isDark: true },
@@ -987,7 +979,7 @@
       { id: 'midnight-navy', name: 'Nusantara Deep Navy', bg: 'linear-gradient(150deg, #0f172a 0%, #1e1b4b 60%, #881337 100%)', text: '#ffffff', accent: '#38bdf8', pattern: 'pattern-grid', isDark: true }
     ];
 
-    // 2. BUILT-IN BANK MATERI
+    // 2. BUILT-IN BANK MATERI (HUKUM, WIRAUSAHA, PENDIDIKAN, KEBANGSAAN)
     const DEFAULT_BANK_ITEMS = [
       {
         id: 'HKM-01',
@@ -1146,7 +1138,7 @@
 
     // 3. APPLICATION STATE
     const state = {
-      activeSlide: 0,
+      activeSlide: 0, // 0 = Slide 1 (Text only), 1 = Slide 2 (News + Photo/Video)
       aspectRatio: 'ig-portrait',
       layoutStyle: 'editorial',
       themeId: 'gmn-crimson',
@@ -1162,9 +1154,7 @@
       customLogoUrl: '',
       customLogoRawUrl: '',
       customLogoTransparent: true,
-      uploadedLogos: [],
-      activeLogoId: '',
-      activeLogoSlot: 0,
+      logoPresets: {},
       slides: [
         {
           kicker: DEFAULT_BANK_ITEMS[0].s1Kicker,
@@ -1182,19 +1172,19 @@
         }
       ],
       slide2Media: {
-        type: 'none',
+        type: 'none', // 'none' | 'image' | 'video'
         url: '',
         mediaHeightPct: 66,
         overlayOpacity: 94,
         zoom: 100,
         objectPosition: 'center center',
-        overlayMode: 'bottom',
-        scrollMode: 'marquee',
-        sliderDir: 'rtl',
-        sliderSpeed: 1.0
+        overlayMode: 'bottom', // 'bottom' | 'split' | 'glass'
+        scrollMode: 'marquee', // 'marquee' | 'static'
+        sliderDir: 'rtl', // 'rtl' (Kanan -> Kiri) | 'ltr' (Kiri -> Kanan)
+        sliderSpeed: 1.0 // 0.4x .. 2.5x
       },
       typography: {
-        activeTarget: 'headline',
+        activeTarget: 'headline', // 'kicker' | 'headline' | 'body' | 'highlight'
         kicker: { fontFamily: "'Plus Jakarta Sans', sans-serif", bold: true, italic: false, sizePct: 100, color: '', align: 'left' },
         headline: { fontFamily: "'Montserrat', sans-serif", bold: true, italic: false, sizePct: 100, color: '', align: 'left' },
         body: { fontFamily: "'Plus Jakarta Sans', sans-serif", bold: false, italic: false, sizePct: 100, color: '', align: 'left' },
@@ -1573,7 +1563,7 @@
       }
     }
 
-    // 7. ASPECT RATIO, LAYOUTS, COLORS & MULTI-LOGO UPLOAD
+    // 7. ASPECT RATIO, LAYOUTS, COLORS & LOGOS
     function setAspectRatio(ratio) {
       state.aspectRatio = ratio;
       ['ig-portrait', 'ig-square', 'tiktok'].forEach(r => {
@@ -1652,13 +1642,6 @@
       if (scaleEl) state.logoScalePct = parseInt(scaleEl.value, 10) || 100;
       const scaleVal = document.getElementById('header-scale-val');
       if (scaleVal) scaleVal.textContent = `${state.logoScalePct}%`;
-      const activeLogo = getActiveUploadedLogo();
-      if (activeLogo) {
-        activeLogo.scalePct = state.logoScalePct;
-      } else {
-        const slotItem = getLogoBySlot(state.activeLogoSlot);
-        if (slotItem) slotItem.scalePct = state.logoScalePct;
-      }
       renderCanvas();
     }
 
@@ -1684,229 +1667,139 @@
         showToast('Semua logo sedang terkunci. Klik tombol kunci untuk menggeser.');
         return;
       }
-      const targetLogo = getActiveUploadedLogo() || getLogoBySlot(state.activeLogoSlot);
-      const slotIdx = targetLogo ? (targetLogo.slot ?? state.activeLogoSlot ?? 0) : (state.activeLogoSlot || 0);
-      const defaultX = 16 + (slotIdx * 48);
-      const defaultY = 14;
-      state.logoX = defaultX;
-      state.logoY = defaultY;
-      if (targetLogo) {
-        targetLogo.x = defaultX;
-        targetLogo.y = defaultY;
-      }
+      state.logoX = 16;
+      state.logoY = 14;
       renderCanvas();
-      showToast(`Posisi Logo ${slotIdx + 1} dikembalikan ke atas.`);
+      showToast('Posisi logo dikembalikan ke kiri atas.');
     }
 
-    function getLogoBySlot(slotIdx) {
-      if (!Array.isArray(state.uploadedLogos)) return null;
-      return state.uploadedLogos.find(l => l.slot === slotIdx) || null;
-    }
+    function buildPresetLogoDataUrl(presetKey) {
+      const c = document.createElement('canvas');
+      c.width = 220;
+      c.height = 120;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
 
-    function triggerLogoSlotUpload(slotIdx) {
-      state.activeLogoSlot = slotIdx;
-      const inp = document.getElementById('custom-logo-input');
-      if (!inp) return;
-      inp.dataset.targetSlot = String(slotIdx);
-      inp.click();
-    }
-
-    function getActiveUploadedLogo() {
-      if (!Array.isArray(state.uploadedLogos) || !state.uploadedLogos.length) return null;
-      return state.uploadedLogos.find(l => l.id === state.activeLogoId) || getLogoBySlot(state.activeLogoSlot) || state.uploadedLogos[0];
-    }
-
-    function syncActiveLogoStateFromItem(item) {
-      if (!item) {
-        state.customLogoUrl = '';
-        state.customLogoRawUrl = '';
-        state.customLogoTransparent = true;
-        state.logoX = 16;
-        state.logoY = 14;
-        state.logoScalePct = 100;
-        return;
+      if (presetKey === 'gmn') {
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.roundRect(14, 16, 66, 88, 16);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 32px Montserrat, sans-serif';
+        ctx.fillText('G', 34, 72);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 34px Montserrat, sans-serif';
+        ctx.fillText('GMN', 92, 62);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('NUSANTARA', 93, 84);
+      } else if (presetKey === 'psi') {
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(46, 48, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#111827';
+        ctx.beginPath();
+        ctx.roundRect(22, 56, 52, 42, 12);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 36px Montserrat, sans-serif';
+        ctx.fillText('PSI', 88, 64);
+        ctx.fillStyle = '#fca5a5';
+        ctx.font = '800 13px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('SUPER TBK', 90, 86);
+      } else if (presetKey === 'nusantara') {
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.roundRect(14, 22, 64, 38, 10);
+        ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.roundRect(14, 60, 64, 38, 10);
+        ctx.fill();
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '900 22px Montserrat, sans-serif';
+        ctx.fillText('GARUDA', 90, 56);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('NUSANTARA', 90, 80);
+      } else if (presetKey === 'hukum') {
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(42, 24, 6, 72);
+        ctx.fillRect(22, 36, 46, 6);
+        ctx.beginPath(); ctx.arc(24, 66, 10, 0, Math.PI); ctx.fill();
+        ctx.beginPath(); ctx.arc(66, 66, 10, 0, Math.PI); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 24px Montserrat, sans-serif';
+        ctx.fillText('HUKUM &', 88, 54);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '800 16px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('KEADILAN', 88, 78);
       }
-      state.activeLogoId = item.id;
-      state.activeLogoSlot = typeof item.slot === 'number' ? item.slot : 0;
-      state.customLogoRawUrl = item.rawUrl;
-      state.customLogoTransparent = Boolean(item.transparent);
-      state.customLogoUrl = item.transparent ? item.transparentUrl : item.rawUrl;
-      state.logoX = typeof item.x === 'number' ? item.x : (16 + state.activeLogoSlot * 48);
-      state.logoY = typeof item.y === 'number' ? item.y : 14;
-      state.logoScalePct = typeof item.scalePct === 'number' ? item.scalePct : 100;
-
-      const scaleEl = document.getElementById('header-scale-range');
-      const scaleVal = document.getElementById('header-scale-val');
-      if (scaleEl) scaleEl.value = state.logoScalePct;
-      if (scaleVal) scaleVal.textContent = `${state.logoScalePct}%`;
+      return c.toDataURL('image/png');
     }
 
-    function renderUploadedLogosBar() {
-      const list = document.getElementById('uploaded-logos-list');
-      const clearAllBtn = document.getElementById('btn-clear-all-logos');
-      if (!list) return;
-
-      const hasAny = Array.isArray(state.uploadedLogos) && state.uploadedLogos.length > 0;
-      if (clearAllBtn) clearAllBtn.classList.toggle('hidden', !hasAny);
-
-      const slotsHtml = [0, 1, 2].map(slotIdx => {
-        const item = getLogoBySlot(slotIdx);
-        const isActive = item ? (item.id === state.activeLogoId) : (state.activeLogoSlot === slotIdx);
-        if (!item) {
-          return `
-            <button onclick="triggerLogoSlotUpload(${slotIdx})" class="flex flex-col items-center justify-center p-1.5 rounded-lg border border-dashed ${isActive ? 'border-amber-400 bg-amber-500/10 text-amber-300' : 'border-white/15 bg-obsidian-900/70 text-gray-400 hover:text-white hover:border-white/30'} text-[9px] font-bold cursor-pointer min-h-[42px]" title="Klik untuk upload Logo ${slotIdx + 1}">
-              <span>+ Logo ${slotIdx + 1}</span>
-            </button>
-          `;
-        }
-        const thumbUrl = item.transparent ? item.transparentUrl : item.rawUrl;
-        return `
-          <div class="flex items-center justify-between gap-1 p-1 rounded-lg border min-h-[42px] ${isActive ? 'bg-crimson-600/25 border-amber-400 text-white' : 'bg-obsidian-900 border-white/10 text-gray-300'}">
-            <button onclick="selectUploadedLogo('${item.id}')" class="flex items-center gap-1 min-w-0 flex-1 text-left cursor-pointer" title="Pilih Logo ${slotIdx + 1}: ${item.name || ''}">
-              <img src="${thumbUrl}" alt="${item.name || `Logo ${slotIdx + 1}`}" class="w-5 h-5 object-contain rounded bg-white/85 p-0.5 shrink-0" />
-              <div class="min-w-0 flex-1">
-                <div class="text-[8px] font-extrabold text-amber-300 leading-none">LOGO ${slotIdx + 1}</div>
-                <div class="text-[9px] font-bold truncate mt-0.5">${item.name || `Logo ${slotIdx + 1}`}</div>
-              </div>
-            </button>
-            <button onclick="deleteUploadedLogoById('${item.id}')" class="text-[10px] text-rose-400 hover:text-rose-200 font-bold px-1 cursor-pointer shrink-0" title="Hapus Logo ${slotIdx + 1}">×</button>
-          </div>
-        `;
-      }).join('');
-
-      list.innerHTML = slotsHtml;
-    }
-
-    function selectUploadedLogo(logoId) {
-      const found = state.uploadedLogos.find(l => l.id === logoId);
-      if (!found) return;
-      syncActiveLogoStateFromItem(found);
-      const transpBtn = document.getElementById('btn-logo-transparent');
-      if (transpBtn) {
-        transpBtn.textContent = state.customLogoTransparent ? 'Transparan: ON' : 'Transparan: OFF';
-        transpBtn.className = state.customLogoTransparent
-          ? 'px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-600/25 text-emerald-300 border border-emerald-500/40 cursor-pointer'
-          : 'px-2 py-1 rounded-lg text-[10px] font-bold bg-white/10 text-gray-300 border border-white/20 cursor-pointer';
-      }
-      renderUploadedLogosBar();
+    function selectPresetLogo(presetKey) {
+      if (!presetKey) return;
+      const dataUrl = buildPresetLogoDataUrl(presetKey);
+      state.customLogoRawUrl = dataUrl;
+      state.customLogoUrl = dataUrl;
+      state.customLogoTransparent = true;
+      document.getElementById('btn-logo-transparent')?.classList.remove('hidden');
+      document.getElementById('btn-logo-lock')?.classList.remove('hidden');
+      document.getElementById('btn-logo-remove')?.classList.remove('hidden');
       renderCanvas();
-    }
-
-    function deleteUploadedLogoById(logoId) {
-      const removedItem = state.uploadedLogos.find(l => l.id === logoId);
-      const freedSlot = removedItem && typeof removedItem.slot === 'number' ? removedItem.slot : 0;
-      state.uploadedLogos = state.uploadedLogos.filter(l => l.id !== logoId);
-      if (!state.uploadedLogos.length) {
-        clearAllUploadedLogos();
-        state.activeLogoSlot = freedSlot;
-        renderUploadedLogosBar();
-        return;
-      }
-      if (state.activeLogoId === logoId) {
-        syncActiveLogoStateFromItem(state.uploadedLogos[0]);
-      }
-      renderUploadedLogosBar();
-      renderCanvas();
-      showToast('Logo dihapus dari slot.');
-    }
-
-    function clearAllUploadedLogos() {
-      state.uploadedLogos = [];
-      state.activeLogoId = '';
-      state.activeLogoSlot = 0;
-      state.customLogoUrl = '';
-      state.customLogoRawUrl = '';
-      state.logoLocked = false;
-      const transpBtn = document.getElementById('btn-logo-transparent');
-      const lockBtn = document.getElementById('btn-logo-lock');
-      const inp = document.getElementById('custom-logo-input');
-      if (transpBtn) transpBtn.classList.add('hidden');
-      if (lockBtn) {
-        lockBtn.textContent = '🔓 Geser Bebas';
-        lockBtn.className = 'px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 cursor-pointer';
-      }
-      if (inp) {
-        inp.value = '';
-        delete inp.dataset.targetSlot;
-      }
-      renderUploadedLogosBar();
-      renderCanvas();
-      showToast('Semua logo dihapus.');
+      showToast(`Logo "${presetKey.toUpperCase()}" dipasang ke kanvas!`);
     }
 
     function initDraggableLogo() {
-      const logoBoxes = [
-        document.getElementById('draggable-custom-logo'),
-        document.getElementById('draggable-custom-logo-1'),
-        document.getElementById('draggable-custom-logo-2')
-      ].filter(Boolean);
+      const logoBox = document.getElementById('draggable-custom-logo');
       const canvasEl = document.getElementById('design-canvas');
-      if (!logoBoxes.length || !canvasEl) return;
+      if (!logoBox || !canvasEl) return;
 
       let isDragging = false;
-      let draggingSlot = 0;
       let startClientX = 0;
       let startClientY = 0;
       let origX = 16;
       let origY = 14;
 
-      const onStart = (slotIdx, clientX, clientY) => {
-        if (state.logoLocked) return;
-        const logoItem = getLogoBySlot(slotIdx);
-        if (!logoItem) return;
-        syncActiveLogoStateFromItem(logoItem);
-        renderUploadedLogosBar();
-
+      const onStart = (clientX, clientY) => {
+        if (state.logoLocked || !state.customLogoUrl) return;
         isDragging = true;
-        draggingSlot = slotIdx;
         startClientX = clientX;
         startClientY = clientY;
-        origX = typeof logoItem.x === 'number' ? logoItem.x : (16 + slotIdx * 48);
-        origY = typeof logoItem.y === 'number' ? logoItem.y : 14;
-        const boxEl = logoBoxes[slotIdx];
-        if (boxEl) boxEl.style.cursor = 'grabbing';
+        origX = state.logoX;
+        origY = state.logoY;
+        logoBox.style.cursor = 'grabbing';
       };
 
       const onMove = (clientX, clientY) => {
         if (!isDragging) return;
-        const logoItem = getLogoBySlot(draggingSlot);
-        if (!logoItem) return;
         const maxW = canvasEl.offsetWidth - 24;
         const maxH = canvasEl.offsetHeight - 24;
-        const nextX = Math.max(-20, Math.min(maxW, Math.round(origX + (clientX - startClientX))));
-        const nextY = Math.max(-20, Math.min(maxH, Math.round(origY + (clientY - startClientY))));
-        logoItem.x = nextX;
-        logoItem.y = nextY;
-        state.logoX = nextX;
-        state.logoY = nextY;
-
-        const boxEl = logoBoxes[draggingSlot];
-        if (boxEl) {
-          boxEl.style.left = `${nextX}px`;
-          boxEl.style.top = `${nextY}px`;
-        }
+        state.logoX = Math.max(-20, Math.min(maxW, Math.round(origX + (clientX - startClientX))));
+        state.logoY = Math.max(-20, Math.min(maxH, Math.round(origY + (clientY - startClientY))));
+        logoBox.style.left = `${state.logoX}px`;
+        logoBox.style.top = `${state.logoY}px`;
       };
 
       const onEnd = () => {
         if (!isDragging) return;
-        const boxEl = logoBoxes[draggingSlot];
-        if (boxEl) boxEl.style.cursor = state.logoLocked ? 'default' : 'grab';
         isDragging = false;
+        logoBox.style.cursor = state.logoLocked ? 'default' : 'grab';
       };
 
-      logoBoxes.forEach((boxEl, idx) => {
-        const slotIdx = parseInt(boxEl.dataset.logoSlot ?? String(idx), 10);
-        boxEl.addEventListener('mousedown', e => {
-          e.preventDefault();
-          onStart(slotIdx, e.clientX, e.clientY);
-        });
-        boxEl.addEventListener('touchstart', e => {
-          if (e.touches.length) onStart(slotIdx, e.touches[0].clientX, e.touches[0].clientY);
-        }, { passive: true });
+      logoBox.addEventListener('mousedown', e => {
+        e.preventDefault();
+        onStart(e.clientX, e.clientY);
       });
-
       window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
       window.addEventListener('mouseup', onEnd);
+
+      logoBox.addEventListener('touchstart', e => {
+        if (e.touches.length) onStart(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
       window.addEventListener('touchmove', e => {
         if (isDragging && e.touches.length) onMove(e.touches[0].clientX, e.touches[0].clientY);
       }, { passive: true });
@@ -1914,12 +1807,19 @@
     }
 
     function removeCustomLogo() {
-      const activeLogo = getActiveUploadedLogo();
-      if (activeLogo) {
-        deleteUploadedLogoById(activeLogo.id);
-        return;
-      }
-      clearAllUploadedLogos();
+      state.customLogoUrl = '';
+      state.customLogoRawUrl = '';
+      state.logoLocked = false;
+      const transpBtn = document.getElementById('btn-logo-transparent');
+      const lockBtn = document.getElementById('btn-logo-lock');
+      const remBtn = document.getElementById('btn-logo-remove');
+      const inp = document.getElementById('custom-logo-input');
+      if (transpBtn) transpBtn.classList.add('hidden');
+      if (lockBtn) lockBtn.classList.add('hidden');
+      if (remBtn) remBtn.classList.add('hidden');
+      if (inp) inp.value = '';
+      renderCanvas();
+      showToast('Logo dihapus.');
     }
 
     function removeSolidBackgroundFromImage(dataUrl) {
@@ -1952,61 +1852,17 @@
       });
     }
 
-    function readFileAsDataURL(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = e => resolve(e.target.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function handleCustomLogoUpload(event) {
-      const files = Array.from(event.target.files || []);
-      if (!files.length) return;
-
-      try {
-        const preferredSlot = event.target.dataset.targetSlot !== undefined
-          ? parseInt(event.target.dataset.targetSlot, 10)
-          : (state.activeLogoSlot ?? 0);
-
-        let lastItem = null;
-        for (let i = 0; i < files.length; i++) {
-          const file = files[i];
-          let targetSlot = preferredSlot + i;
-          if (files.length === 1 && !Number.isNaN(preferredSlot)) {
-            targetSlot = preferredSlot;
-          } else {
-            const emptySlot = [0, 1, 2].find(s => !getLogoBySlot(s));
-            targetSlot = emptySlot !== undefined ? emptySlot : (i % 3);
-          }
-          targetSlot = Math.max(0, Math.min(2, targetSlot));
-
-          const rawUrl = await readFileAsDataURL(file);
-          const transparentUrl = await removeSolidBackgroundFromImage(rawUrl);
-          const existingInSlot = getLogoBySlot(targetSlot);
-          const newItem = {
-            id: existingInSlot ? existingInSlot.id : `logo_${Date.now()}_${targetSlot}_${i}`,
-            slot: targetSlot,
-            name: file.name.replace(/\.[^/.]+$/, '') || `Logo ${targetSlot + 1}`,
-            rawUrl,
-            transparentUrl,
-            transparent: true,
-            x: existingInSlot ? existingInSlot.x : (16 + targetSlot * 48),
-            y: existingInSlot ? existingInSlot.y : 14,
-            scalePct: existingInSlot ? existingInSlot.scalePct : (state.logoScalePct || 100)
-          };
-
-          state.uploadedLogos = state.uploadedLogos.filter(l => l.slot !== targetSlot);
-          state.uploadedLogos.push(newItem);
-          state.uploadedLogos.sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0));
-          lastItem = newItem;
-        }
-
-        if (lastItem) syncActiveLogoStateFromItem(lastItem);
-
+    function handleCustomLogoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async e => {
+        state.customLogoRawUrl = e.target.result;
+        state.customLogoTransparent = true;
+        state.customLogoUrl = await removeSolidBackgroundFromImage(state.customLogoRawUrl);
         const transpBtn = document.getElementById('btn-logo-transparent');
         const lockBtn = document.getElementById('btn-logo-lock');
+        const remBtn = document.getElementById('btn-logo-remove');
         if (transpBtn) {
           transpBtn.classList.remove('hidden');
           transpBtn.textContent = 'Transparan: ON';
@@ -2016,37 +1872,25 @@
           lockBtn.classList.remove('hidden');
           lockBtn.textContent = state.logoLocked ? '🔒 Semua Terkunci' : '🔓 Geser Bebas';
         }
-
-        delete event.target.dataset.targetSlot;
-        event.target.value = '';
-        renderUploadedLogosBar();
+        if (remBtn) remBtn.classList.remove('hidden');
         renderCanvas();
-        showToast(`${files.length} file logo berhasil dipasang ke slot!`);
-      } catch (err) {
-        console.error('Upload logo error:', err);
-        showToast('Gagal mengunggah file logo.');
-      }
+        showToast('Logo diunggah! Seret bebas di monitor atau atur hingga 250%.');
+      };
+      reader.readAsDataURL(file);
     }
 
     async function toggleCustomLogoTransparent() {
       if (!state.customLogoRawUrl) return;
       state.customLogoTransparent = !state.customLogoTransparent;
       const transpBtn = document.getElementById('btn-logo-transparent');
-      const activeLogo = getActiveUploadedLogo();
       if (state.customLogoTransparent) {
-        const cleaned = activeLogo?.transparentUrl || await removeSolidBackgroundFromImage(state.customLogoRawUrl);
-        if (activeLogo) {
-          activeLogo.transparentUrl = cleaned;
-          activeLogo.transparent = true;
-        }
-        state.customLogoUrl = cleaned;
+        state.customLogoUrl = await removeSolidBackgroundFromImage(state.customLogoRawUrl);
         if (transpBtn) {
           transpBtn.textContent = 'Transparan: ON';
           transpBtn.className = 'px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-600/25 text-emerald-300 border border-emerald-500/40 cursor-pointer';
         }
         showToast('Background logo otomatis transparan.');
       } else {
-        if (activeLogo) activeLogo.transparent = false;
         state.customLogoUrl = state.customLogoRawUrl;
         if (transpBtn) {
           transpBtn.textContent = 'Transparan: OFF';
@@ -2054,7 +1898,6 @@
         }
         showToast('Logo kembali ke background asli.');
       }
-      renderUploadedLogosBar();
       renderCanvas();
     }
 
@@ -2244,43 +2087,43 @@
       const mediaZone = document.getElementById('canvas-media-zone');
       const bgImg = document.getElementById('canvas-bg-image');
       const bgVid = document.getElementById('canvas-bg-video');
-      const logoConfigs = [
-        { boxId: 'draggable-custom-logo', imgId: 'custom-logo-img', slotIdx: 0 },
-        { boxId: 'draggable-custom-logo-1', imgId: 'custom-logo-img-1', slotIdx: 1 },
-        { boxId: 'draggable-custom-logo-2', imgId: 'custom-logo-img-2', slotIdx: 2 }
-      ];
+      const overlay = document.getElementById('canvas-overlay-layer');
+      const pattern = document.getElementById('canvas-pattern');
+      const topSpacer = document.getElementById('canvas-top-spacer');
+      const contentWrap = document.getElementById('canvas-content-wrapper');
+      const card = document.getElementById('canvas-editorial-card');
 
-      logoConfigs.forEach(cfg => {
-        const boxEl = document.getElementById(cfg.boxId);
-        const imgEl = document.getElementById(cfg.imgId);
-        const item = getLogoBySlot(cfg.slotIdx);
-        if (!boxEl || !imgEl) return;
+      canvas.style.background = theme.bg;
+      canvas.style.color = theme.text;
+      pattern.className = `absolute inset-0 ${theme.pattern} opacity-35 pointer-events-none z-0`;
 
-        if (item) {
-          const urlToUse = item.transparent ? item.transparentUrl : item.rawUrl;
-          const isSelected = item.id === state.activeLogoId;
-          const lx = typeof item.x === 'number' ? item.x : (16 + cfg.slotIdx * 48);
-          const ly = typeof item.y === 'number' ? item.y : 14;
-          const lScale = typeof item.scalePct === 'number' ? item.scalePct : 100;
+      if (withSlideTransition) {
+        const animClass = state.slide2Media.sliderDir === 'ltr' ? 'anim-slide-ltr' : 'anim-slide-rtl';
+        contentWrap.classList.remove('anim-slide-rtl', 'anim-slide-ltr');
+        void contentWrap.offsetWidth;
+        contentWrap.classList.add(animClass);
+      }
 
-          boxEl.classList.remove('hidden');
-          boxEl.style.left = `${lx}px`;
-          boxEl.style.top = `${ly}px`;
-          boxEl.style.cursor = state.logoLocked ? 'default' : 'grab';
-          boxEl.style.outline = state.logoLocked
-            ? 'none'
-            : (isSelected ? '1.5px dashed rgba(251, 191, 36, 0.85)' : '1px dashed rgba(255, 255, 255, 0.35)');
-          boxEl.style.borderRadius = '6px';
-          boxEl.style.padding = item.transparent ? '0px' : '4px 6px';
-          boxEl.style.background = item.transparent ? 'transparent' : 'rgba(255,255,255,0.95)';
-          if (imgEl.src !== urlToUse) imgEl.src = urlToUse;
-          const scaledHeight = Math.round(34 * (lScale / 100));
-          imgEl.style.height = `${scaledHeight}px`;
-          imgEl.style.width = 'auto';
+      const dragLogoBox = document.getElementById('draggable-custom-logo');
+      const imgCust = document.getElementById('custom-logo-img');
+      if (dragLogoBox && imgCust) {
+        if (state.customLogoUrl) {
+          dragLogoBox.classList.remove('hidden');
+          dragLogoBox.style.left = `${state.logoX}px`;
+          dragLogoBox.style.top = `${state.logoY}px`;
+          dragLogoBox.style.cursor = state.logoLocked ? 'default' : 'grab';
+          dragLogoBox.style.outline = state.logoLocked ? 'none' : '1px dashed rgba(251, 191, 36, 0.55)';
+          dragLogoBox.style.borderRadius = '6px';
+          dragLogoBox.style.padding = state.customLogoTransparent ? '0px' : '4px 6px';
+          dragLogoBox.style.background = state.customLogoTransparent ? 'transparent' : 'rgba(255,255,255,0.95)';
+          imgCust.src = state.customLogoUrl;
+          const scaledHeight = Math.round(34 * (state.logoScalePct / 100));
+          imgCust.style.height = `${scaledHeight}px`;
+          imgCust.style.width = 'auto';
         } else {
-          boxEl.classList.add('hidden');
+          dragLogoBox.classList.add('hidden');
         }
-      });
+      }
 
       const counterEl = document.getElementById('canvas-slide-counter');
       if (counterEl) {
@@ -3036,9 +2879,6 @@ Dateline: ${state.dateline}`;
       if (document.activeElement && typeof document.activeElement.blur === 'function') {
         document.activeElement.blur();
       }
-      if (window.getSelection) {
-        try { window.getSelection().removeAllRanges(); } catch (_) {}
-      }
 
       selectActiveSlide(slideIdx);
       if (slideIdx === 1 && prevScrollMode === 'marquee') {
@@ -3046,94 +2886,75 @@ Dateline: ${state.dateline}`;
         renderCanvas();
       }
 
-      await new Promise(r => setTimeout(r, 180));
+      await new Promise(r => setTimeout(r, 160));
       const el = document.getElementById('design-canvas');
       const rect = el.getBoundingClientRect();
       const w = Math.max(200, Math.round(rect.width || el.offsetWidth || 335));
       const h = Math.max(200, Math.round(rect.height || el.offsetHeight || 418));
 
-      const applyCleanCloneStyles = (clonedDoc) => {
-        const clonedCanvas = clonedDoc.getElementById('design-canvas');
-        if (clonedCanvas) {
-          clonedCanvas.style.width = `${w}px`;
-          clonedCanvas.style.height = `${h}px`;
-          clonedCanvas.style.minWidth = `${w}px`;
-          clonedCanvas.style.maxWidth = `${w}px`;
-          clonedCanvas.style.minHeight = `${h}px`;
-          clonedCanvas.style.maxHeight = `${h}px`;
-          clonedCanvas.style.borderRadius = '0px';
-          clonedCanvas.style.boxShadow = 'none';
-          clonedCanvas.style.transform = 'none';
+      const captured = await html2canvas(el, {
+        scale: 3,
+        useCORS: true,
+        allowTaint: true,
+        logging: false,
+        backgroundColor: null,
+        width: w,
+        height: h,
+        windowWidth: document.documentElement.clientWidth || 1280,
+        windowHeight: document.documentElement.clientHeight || 800,
+        onclone: (clonedDoc) => {
+          const clonedCanvas = clonedDoc.getElementById('design-canvas');
+          if (clonedCanvas) {
+            clonedCanvas.style.width = `${w}px`;
+            clonedCanvas.style.height = `${h}px`;
+            clonedCanvas.style.minWidth = `${w}px`;
+            clonedCanvas.style.maxWidth = `${w}px`;
+            clonedCanvas.style.minHeight = `${h}px`;
+            clonedCanvas.style.maxHeight = `${h}px`;
+            clonedCanvas.style.borderRadius = '0px';
+            clonedCanvas.style.boxShadow = 'none';
+            clonedCanvas.style.transform = 'none';
+          }
+          const dragLogo = clonedDoc.getElementById('draggable-custom-logo');
+          if (dragLogo) {
+            dragLogo.style.outline = 'none';
+          }
+          clonedDoc.querySelectorAll('.truncate').forEach(node => {
+            node.classList.remove('truncate');
+            node.style.overflow = 'visible';
+            node.style.textOverflow = 'clip';
+            node.style.whiteSpace = 'normal';
+            node.style.wordBreak = 'break-word';
+            node.style.lineHeight = '1.25';
+          });
+          clonedDoc.querySelectorAll('.editable-canvas-text').forEach(node => {
+            node.style.outline = 'none';
+            node.style.backgroundColor = node.id === 'canvas-swipe-pill' ? node.style.backgroundColor : 'transparent';
+          });
+          const footerRow = clonedDoc.querySelector('#canvas-footer > div');
+          if (footerRow) {
+            footerRow.style.alignItems = 'center';
+            footerRow.style.gap = '8px';
+          }
+          const swipePill = clonedDoc.getElementById('canvas-swipe-pill');
+          if (swipePill) {
+            swipePill.style.display = 'inline-flex';
+            swipePill.style.alignItems = 'center';
+            swipePill.style.justifyContent = 'center';
+            swipePill.style.whiteSpace = 'nowrap';
+            swipePill.style.lineHeight = '1.15';
+            swipePill.style.height = 'auto';
+          }
+          const counterPill = clonedDoc.getElementById('canvas-slide-counter');
+          if (counterPill) {
+            counterPill.style.lineHeight = '1.15';
+          }
         }
-        const dragLogo = clonedDoc.getElementById('draggable-custom-logo');
-        if (dragLogo) {
-          dragLogo.style.outline = 'none';
-        }
-        clonedDoc.querySelectorAll('.truncate').forEach(node => {
-          node.classList.remove('truncate');
-          node.style.overflow = 'visible';
-          node.style.textOverflow = 'clip';
-          node.style.whiteSpace = 'normal';
-          node.style.wordBreak = 'break-word';
-          node.style.lineHeight = '1.25';
-        });
-        clonedDoc.querySelectorAll('[contenteditable]').forEach(node => {
-          node.removeAttribute('contenteditable');
-          node.style.outline = 'none';
-          node.style.backgroundColor = node.id === 'canvas-swipe-pill' ? node.style.backgroundColor : 'transparent';
-        });
-        const footerRow = clonedDoc.querySelector('#canvas-footer > div');
-        if (footerRow) {
-          footerRow.style.display = 'flex';
-          footerRow.style.alignItems = 'center';
-          footerRow.style.justifyContent = 'space-between';
-          footerRow.style.gap = '8px';
-        }
-        const swipePill = clonedDoc.getElementById('canvas-swipe-pill');
-        if (swipePill) {
-          swipePill.style.display = 'inline-flex';
-          swipePill.style.alignItems = 'center';
-          swipePill.style.justifyContent = 'center';
-          swipePill.style.whiteSpace = 'nowrap';
-          swipePill.style.flexShrink = '0';
-          swipePill.style.lineHeight = '1.15';
-          swipePill.style.height = 'auto';
-        }
-        const counterPill = clonedDoc.getElementById('canvas-slide-counter');
-        if (counterPill) {
-          counterPill.style.lineHeight = '1.15';
-        }
-      };
+      });
 
-      try {
-        return await html2canvas(el, {
-          scale: 3,
-          useCORS: true,
-          allowTaint: true,
-          logging: false,
-          backgroundColor: null,
-          width: w,
-          height: h,
-          windowWidth: document.documentElement.clientWidth || 1280,
-          windowHeight: document.documentElement.clientHeight || 800,
-          onclone: applyCleanCloneStyles
-        });
-      } catch (firstErr) {
-        console.warn('Retry captureDesignCanvasClean dengan scale 2:', firstErr);
-        return await html2canvas(el, {
-          scale: 2,
-          useCORS: true,
-          allowTaint: true,
-          logging: false,
-          backgroundColor: '#18181b',
-          width: w,
-          height: h,
-          onclone: applyCleanCloneStyles
-        });
-      } finally {
-        state.slide2Media.scrollMode = prevScrollMode;
-        selectActiveSlide(prevSlide);
-      }
+      state.slide2Media.scrollMode = prevScrollMode;
+      selectActiveSlide(prevSlide);
+      return captured;
     }
 
     function triggerBlobDownload(blob, filename) {
@@ -3336,87 +3157,39 @@ Dateline: ${state.dateline}`;
         if (document.activeElement && typeof document.activeElement.blur === 'function') {
           document.activeElement.blur();
         }
-        if (window.getSelection) {
-          try { window.getSelection().removeAllRanges(); } catch (_) {}
-        }
-
-        const sanitizeText = (val) => {
-          if (typeof val !== 'string') return '';
-          return val.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uD800-\uDFFF]/g, '');
-        };
-
-        const safeSlides = (state.slides || []).map(sl => ({
-          kicker: sanitizeText(sl.kicker),
-          headline: sanitizeText(sl.headline),
-          body: sanitizeText(sl.body),
-          highlight: sanitizeText(sl.highlight),
-          swipeLabel: sanitizeText(sl.swipeLabel || '')
-        }));
-
-        const safeLogos = (state.uploadedLogos || [])
-          .filter(l => typeof l.rawUrl === 'string' && l.rawUrl.startsWith('data:'))
-          .map(l => ({
-            id: sanitizeText(l.id),
-            slot: typeof l.slot === 'number' ? l.slot : 0,
-            name: sanitizeText(l.name),
-            rawUrl: l.rawUrl,
-            transparentUrl: typeof l.transparentUrl === 'string' && l.transparentUrl.startsWith('data:') ? l.transparentUrl : l.rawUrl,
-            transparent: Boolean(l.transparent),
-            x: Number(l.x) || 16,
-            y: Number(l.y) || 14,
-            scalePct: Number(l.scalePct) || 100
-          }));
-
-        const safeBank = (state.bankItems || []).slice(0, 120).map(it => ({
-          id: sanitizeText(it.id),
-          category: sanitizeText(it.category),
-          s1Kicker: sanitizeText(it.s1Kicker),
-          s1Headline: sanitizeText(it.s1Headline),
-          s1Body: sanitizeText(it.s1Body),
-          s1Highlight: sanitizeText(it.s1Highlight),
-          s2Kicker: sanitizeText(it.s2Kicker),
-          s2Headline: sanitizeText(it.s2Headline),
-          s2Body: sanitizeText(it.s2Body),
-          s2Highlight: sanitizeText(it.s2Highlight),
-          dateline: sanitizeText(it.dateline),
-          cta: sanitizeText(it.cta),
-          tone: sanitizeText(it.tone)
-        }));
 
         const safeStatePayload = {
-          activeSlide: Number(state.activeSlide) || 0,
-          aspectRatio: sanitizeText(state.aspectRatio || 'ig-portrait'),
-          layoutStyle: sanitizeText(state.layoutStyle || 'editorial'),
-          themeId: sanitizeText(state.themeId || 'gmn-crimson'),
-          category: sanitizeText(state.category || 'HUKUM'),
-          dateline: sanitizeText(state.dateline || ''),
-          cta: sanitizeText(state.cta || ''),
-          tone: sanitizeText(state.tone || 'edukatif'),
-          showCounter: Boolean(state.showCounter),
-          logoScalePct: Number(state.logoScalePct) || 100,
-          logoX: Number(state.logoX) || 16,
-          logoY: Number(state.logoY) || 14,
-          logoLocked: Boolean(state.logoLocked),
+          activeSlide: state.activeSlide,
+          aspectRatio: state.aspectRatio,
+          layoutStyle: state.layoutStyle,
+          themeId: state.themeId,
+          category: state.category,
+          dateline: state.dateline,
+          cta: state.cta,
+          tone: state.tone,
+          showCounter: state.showCounter,
+          logoScalePct: state.logoScalePct,
+          logoX: state.logoX,
+          logoY: state.logoY,
+          logoLocked: state.logoLocked,
           customLogoUrl: typeof state.customLogoUrl === 'string' && state.customLogoUrl.startsWith('data:') ? state.customLogoUrl : '',
           customLogoRawUrl: typeof state.customLogoRawUrl === 'string' && state.customLogoRawUrl.startsWith('data:') ? state.customLogoRawUrl : '',
           customLogoTransparent: Boolean(state.customLogoTransparent),
-          uploadedLogos: safeLogos,
-          activeLogoId: sanitizeText(state.activeLogoId || ''),
-          slides: safeSlides,
+          slides: state.slides,
           slide2Media: {
             type: state.slide2Media.type === 'image' ? 'image' : 'none',
             url: state.slide2Media.type === 'image' && typeof state.slide2Media.url === 'string' && state.slide2Media.url.startsWith('data:') ? state.slide2Media.url : '',
-            mediaHeightPct: Number(state.slide2Media.mediaHeightPct) || 66,
-            overlayOpacity: Number(state.slide2Media.overlayOpacity) || 94,
-            zoom: Number(state.slide2Media.zoom) || 100,
-            objectPosition: sanitizeText(state.slide2Media.objectPosition || 'center center'),
-            overlayMode: sanitizeText(state.slide2Media.overlayMode || 'bottom'),
-            scrollMode: sanitizeText(state.slide2Media.scrollMode || 'marquee'),
-            sliderDir: sanitizeText(state.slide2Media.sliderDir || 'rtl'),
-            sliderSpeed: Number(state.slide2Media.sliderSpeed) || 1.0
+            mediaHeightPct: state.slide2Media.mediaHeightPct,
+            overlayOpacity: state.slide2Media.overlayOpacity,
+            zoom: state.slide2Media.zoom,
+            objectPosition: state.slide2Media.objectPosition,
+            overlayMode: state.slide2Media.overlayMode,
+            scrollMode: state.slide2Media.scrollMode,
+            sliderDir: state.slide2Media.sliderDir,
+            sliderSpeed: state.slide2Media.sliderSpeed
           },
           typography: state.typography,
-          bankItems: safeBank
+          bankItems: state.bankItems
         };
 
         const serializedState = JSON.stringify(safeStatePayload).replace(/<\/script/gi, '<\\/script');
@@ -3426,7 +3199,7 @@ Dateline: ${state.dateline}`;
 
         fullDocHTML = fullDocHTML.replace(/(<img\b[^>]*id="canvas-bg-image"[^>]*\bsrc=")[^"]*(")/i, '$1$2');
         fullDocHTML = fullDocHTML.replace(/(<video\b[^>]*id="canvas-bg-video"[^>]*\bsrc=")[^"]*(")/i, '$1$2');
-        fullDocHTML = fullDocHTML.replace(/(<img\b[^>]*id="custom-logo-img(?:-[12])?"[^>]*\bsrc=")[^"]*(")/gi, '$1$2');
+        fullDocHTML = fullDocHTML.replace(/(<img\b[^>]*id="custom-logo-img"[^>]*\bsrc=")[^"]*(")/i, '$1$2');
 
         const injection = `<script data-saved-studio-state="true">window.__SAVED_STUDIO_STATE__ = ${serializedState};<\/script>`;
         if (/<\/head>/i.test(fullDocHTML)) {
@@ -3454,7 +3227,6 @@ Dateline: ${state.dateline}`;
         if (saved.slides) state.slides = saved.slides;
         if (saved.typography) state.typography = Object.assign(state.typography, saved.typography);
         if (saved.slide2Media) state.slide2Media = Object.assign(state.slide2Media, saved.slide2Media);
-        if (Array.isArray(saved.uploadedLogos)) state.uploadedLogos = saved.uploadedLogos;
       }
       renderColorSwatches();
       selectTypographyTarget(state.typography.activeTarget || 'headline');
@@ -3465,15 +3237,14 @@ Dateline: ${state.dateline}`;
       const counterBtn = document.getElementById('toggle-counter');
       if (counterBtn) {
         counterBtn.className = state.showCounter
-      if (state.uploadedLogos && state.uploadedLogos.length > 0) {
-        state.uploadedLogos = state.uploadedLogos.map((l, i) => ({
-          ...l,
-          slot: typeof l.slot === 'number' ? l.slot : Math.min(2, i)
-        }));
-        const active = getActiveUploadedLogo();
-        if (active) syncActiveLogoStateFromItem(active);
+          ? 'px-2 py-1 rounded-lg text-[10px] font-bold bg-white/10 text-amber-300 border border-amber-500/30 cursor-pointer'
+          : 'px-2 py-1 rounded-lg text-[10px] font-bold bg-obsidian-900 text-gray-500 border border-white/10 cursor-pointer';
+      }
+
+      if (state.customLogoUrl) {
         const transpBtn = document.getElementById('btn-logo-transparent');
         const lockBtn = document.getElementById('btn-logo-lock');
+        const remBtn = document.getElementById('btn-logo-remove');
         if (transpBtn) {
           transpBtn.classList.remove('hidden');
           transpBtn.textContent = state.customLogoTransparent ? 'Transparan: ON' : 'Transparan: OFF';
@@ -3482,14 +3253,13 @@ Dateline: ${state.dateline}`;
           lockBtn.classList.remove('hidden');
           lockBtn.textContent = state.logoLocked ? '🔒 Semua Terkunci' : '🔓 Geser Bebas';
         }
+        if (remBtn) remBtn.classList.remove('hidden');
       } else {
         const lockBtn = document.getElementById('btn-logo-lock');
         if (lockBtn) {
           lockBtn.textContent = state.logoLocked ? '🔒 Semua Terkunci' : '🔓 Geser Bebas';
         }
       }
-
-      renderUploadedLogosBar();
 
       if (state.slide2Media.type === 'image' && state.slide2Media.url) {
         document.getElementById('btn-clear-s2-media')?.classList.remove('hidden');
