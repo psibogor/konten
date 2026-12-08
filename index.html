@@ -245,9 +245,12 @@
 
           <!-- Active Slide Text Fields -->
           <div class="space-y-2.5 pt-2 border-t border-white/10">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-1.5 flex-wrap">
               <span id="active-slide-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-crimson-600/20 text-crimson-400 border border-crimson-500/30">MENGEDIT SLIDE 1 (COVER TEKS)</span>
-              <span class="text-[10px] text-gray-400">Bisa juga klik teks di monitor</span>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="cleanActiveSlideText()" class="px-2 py-0.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/35 text-rose-300 border border-rose-500/30 text-[10px] font-bold cursor-pointer" title="Hapus semua teks template di slide aktif agar polos">🧹 Clean / Polos</button>
+                <button type="button" onclick="addFreeTextBox()" class="px-2 py-0.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold cursor-pointer" title="Tambahkan kotak teks bebas yang bisa digeser di monitor">+ Teks Bebas</button>
+              </div>
             </div>
 
             <div>
@@ -716,6 +719,8 @@
           <div class="flex items-center gap-1 shrink-0">
             <span id="text-offset-y-val" class="text-[9px] font-mono text-amber-400 w-9 text-right">0px</span>
             <button type="button" onclick="resetCarouselTextY()" class="px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[9px] font-bold text-gray-300 cursor-pointer" title="Kembalikan ke posisi tengah">Reset</button>
+            <button type="button" onclick="cleanActiveSlideText()" class="px-1.5 py-0.5 rounded bg-rose-600/25 hover:bg-rose-600/40 text-[9px] font-bold text-rose-200 border border-rose-500/30 cursor-pointer" title="Bersihkan semua teks slide aktif">🧹 Polos</button>
+            <button type="button" onclick="addFreeTextBox()" class="px-1.5 py-0.5 rounded bg-emerald-600/25 hover:bg-emerald-600/40 text-[9px] font-bold text-emerald-200 border border-emerald-500/30 cursor-pointer" title="Tambah teks bebas di kanvas">+ Teks</button>
           </div>
         </div>
 
@@ -744,13 +749,16 @@
             <!-- Multi-Logo Free-Position Layer -->
             <div id="canvas-logos-layer" class="absolute inset-0 z-30 pointer-events-none"></div>
 
+            <!-- Free-Position Custom Text Boxes Layer -->
+            <div id="canvas-custom-texts-layer" class="absolute inset-0 z-25 pointer-events-none"></div>
+
             <!-- Top Header Bar: Slide Counter -->
             <div id="canvas-header-bar" class="relative z-20 px-4 pt-3.5 flex items-center justify-end gap-2 pointer-events-none">
               <div class="flex items-center gap-1.5 pointer-events-auto">
-                <span id="audio-live-pill" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500 text-black text-[9px] font-extrabold shadow">
+                <span id="audio-live-pill" class="hidden items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500 text-black text-[9px] font-extrabold shadow">
                   <span>♪ 60s</span>
                 </span>
-                <span id="canvas-slide-counter" class="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-sm text-white border border-white/15">01/02</span>
+                <span id="canvas-slide-counter" class="text-[10px] font-mono font-bold text-white/90">01/02</span>
               </div>
             </div>
 
@@ -763,7 +771,7 @@
                 <div id="canvas-rubrik-row" class="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <div class="flex items-center gap-2 min-w-0 flex-1">
                     <span id="canvas-accent-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
-                    <span id="canvas-kicker" contenteditable="true" spellcheck="false" onfocus="activateInlineTarget('kicker')" oninput="syncCanvasTextToState('kicker', this.innerText)" class="editable-canvas-text inline-block text-center text-[10px] font-extrabold uppercase tracking-[0.1em] text-amber-300 px-3.5 py-1.5 rounded-full border-2 border-amber-400/80 bg-black/30 whitespace-normal break-words leading-[1.3]">EDISI KHUSUS • HUKUM</span>
+                    <span id="canvas-kicker" contenteditable="true" spellcheck="false" onfocus="activateInlineTarget('kicker')" oninput="syncCanvasTextToState('kicker', this.innerText)" class="editable-canvas-text inline-block text-left text-[10px] font-extrabold uppercase tracking-[0.1em] text-amber-300 whitespace-normal break-words leading-[1.3]">EDISI KHUSUS • HUKUM</span>
                   </div>
                   <span id="canvas-dateline-tag" class="hidden text-[9px] font-semibold opacity-80 shrink-0">Kota Bogor, 8 Desember 2026</span>
                 </div>
@@ -794,7 +802,7 @@
                   <div id="canvas-highlight" contenteditable="true" spellcheck="false" onfocus="activateInlineTarget('highlight')" oninput="syncCanvasTextToState('highlight', this.innerText)" class="editable-canvas-text text-[10px] font-extrabold uppercase tracking-wider text-amber-300 truncate px-1">PILAR PENGETAHUAN • PSI</div>
                   <div id="canvas-cta" contenteditable="true" spellcheck="false" onfocus="activateInlineTarget('cta')" oninput="syncGlobalFooterFromCanvas(this.innerText)" class="editable-canvas-text text-[10px] opacity-85 truncate px-1">@psi_id</div>
                 </div>
-                <div id="canvas-swipe-pill" contenteditable="true" spellcheck="false" oninput="syncCanvasTextToState('swipeLabel', this.innerText)" class="editable-canvas-text px-2.5 py-1 rounded-full bg-white text-gray-950 font-display font-extrabold text-[9px] tracking-wider uppercase shrink-0 shadow">
+                <div id="canvas-swipe-pill" contenteditable="true" spellcheck="false" oninput="syncCanvasTextToState('swipeLabel', this.innerText)" class="editable-canvas-text font-display font-extrabold text-[9px] tracking-wider uppercase shrink-0">
                   GESER BERITA →
                 </div>
               </div>
@@ -1317,7 +1325,8 @@
           body: DEFAULT_BANK_ITEMS[0].s1Body,
           highlight: DEFAULT_BANK_ITEMS[0].s1Highlight,
           swipeLabel: '',
-          textOffsetY: 0
+          textOffsetY: 0,
+          customTexts: []
         },
         {
           kicker: DEFAULT_BANK_ITEMS[0].s2Kicker,
@@ -1325,7 +1334,8 @@
           body: DEFAULT_BANK_ITEMS[0].s2Body,
           highlight: DEFAULT_BANK_ITEMS[0].s2Highlight,
           swipeLabel: '',
-          textOffsetY: 0
+          textOffsetY: 0,
+          customTexts: []
         }
       ],
       slide2Media: {
@@ -1537,6 +1547,117 @@
       setCarouselTextY(0);
     }
 
+    function cleanActiveSlideText() {
+      const s = state.slides[state.activeSlide];
+      s.kicker = '';
+      s.headline = '';
+      s.body = '';
+      s.highlight = '';
+      s.customTexts = [];
+      state.activeCustomTextId = null;
+      state.activeCustomCopy = null;
+      syncEditorInputsFromState();
+      renderCanvas();
+      generateAllCopy();
+      showToast(`Slide ${state.activeSlide + 1} dibersihkan (polos). Silakan ketik atau klik + Teks Bebas!`);
+    }
+
+    function addFreeTextBox() {
+      const s = state.slides[state.activeSlide];
+      if (!Array.isArray(s.customTexts)) s.customTexts = [];
+      const idx = s.customTexts.length;
+      const newBox = {
+        id: `ft_${Date.now()}_${idx}`,
+        text: 'Ketik teks bebas di sini...',
+        x: 28,
+        y: 120 + (idx % 4) * 38,
+        fontSize: 16,
+        color: '#ffffff',
+        bold: true,
+        italic: false,
+        fontFamily: "'Montserrat', sans-serif"
+      };
+      s.customTexts.push(newBox);
+      state.activeCustomTextId = newBox.id;
+      renderCanvas();
+      showToast('Kotak teks bebas ditambahkan! Klik untuk edit atau seret posisinya.');
+    }
+
+    function removeFreeTextBox(id) {
+      const s = state.slides[state.activeSlide];
+      if (!Array.isArray(s.customTexts)) return;
+      s.customTexts = s.customTexts.filter(t => t.id !== id);
+      if (state.activeCustomTextId === id) state.activeCustomTextId = null;
+      renderCanvas();
+    }
+
+    function updateFreeTextContent(id, textVal) {
+      const s = state.slides[state.activeSlide];
+      if (!Array.isArray(s.customTexts)) return;
+      const box = s.customTexts.find(t => t.id === id);
+      if (box) box.text = textVal;
+    }
+
+    function selectFreeTextBox(id) {
+      state.activeCustomTextId = id;
+    }
+
+    function initDraggableFreeTexts() {
+      const layer = document.getElementById('canvas-custom-texts-layer');
+      const canvasEl = document.getElementById('design-canvas');
+      if (!layer || !canvasEl) return;
+
+      let dragId = null;
+      let startX = 0, startY = 0, origX = 0, origY = 0;
+
+      const onDown = (handleEl, clientX, clientY) => {
+        const id = handleEl?.dataset?.ftId;
+        if (!id) return;
+        const s = state.slides[state.activeSlide];
+        const box = (s.customTexts || []).find(t => t.id === id);
+        if (!box) return;
+        dragId = id;
+        state.activeCustomTextId = id;
+        startX = clientX;
+        startY = clientY;
+        origX = box.x;
+        origY = box.y;
+        return true;
+      };
+
+      const onMove = (clientX, clientY) => {
+        if (!dragId) return;
+        const s = state.slides[state.activeSlide];
+        const box = (s.customTexts || []).find(t => t.id === dragId);
+        if (!box) return;
+        box.x = Math.max(-10, Math.min(canvasEl.offsetWidth - 40, Math.round(origX + (clientX - startX))));
+        box.y = Math.max(0, Math.min(canvasEl.offsetHeight - 30, Math.round(origY + (clientY - startY))));
+        const itemEl = layer.querySelector(`[data-ft-wrap="${dragId}"]`);
+        if (itemEl) {
+          itemEl.style.left = `${box.x}px`;
+          itemEl.style.top = `${box.y}px`;
+        }
+      };
+
+      const onUp = () => { dragId = null; };
+
+      layer.addEventListener('mousedown', e => {
+        const handle = e.target.closest('.ft-drag-handle');
+        if (handle && onDown(handle, e.clientX, e.clientY)) e.preventDefault();
+      });
+      window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onUp);
+
+      layer.addEventListener('touchstart', e => {
+        const handle = e.target.closest('.ft-drag-handle');
+        if (handle && e.touches.length) onDown(handle, e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchmove', e => {
+        if (dragId && e.touches.length) onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', onUp);
+    }
+
     function initDraggableCarouselText() {
       const card = document.getElementById('canvas-editorial-card');
       if (!card) return;
@@ -1743,6 +1864,15 @@
     }
 
     function adjustInlineFontSize(delta) {
+      if (state.activeCustomTextId) {
+        const s = state.slides[state.activeSlide];
+        const box = (s.customTexts || []).find(t => t.id === state.activeCustomTextId);
+        if (box) {
+          box.fontSize = Math.max(10, Math.min(48, (box.fontSize || 16) + Math.round(delta / 2)));
+          renderCanvas();
+          return;
+        }
+      }
       const target = state.typography.activeTarget;
       const cfg = state.typography[target];
       cfg.sizePct = Math.max(75, Math.min(140, cfg.sizePct + delta));
@@ -1772,6 +1902,15 @@
     }
 
     function setTypographyColor(hex) {
+      if (state.activeCustomTextId) {
+        const s = state.slides[state.activeSlide];
+        const box = (s.customTexts || []).find(t => t.id === state.activeCustomTextId);
+        if (box) {
+          box.color = hex || '#ffffff';
+          renderCanvas();
+          return;
+        }
+      }
       const target = state.typography.activeTarget;
       state.typography[target].color = hex;
       renderCanvas();
@@ -2541,17 +2680,33 @@
       hEl.style.lineHeight = '1.22';
       bEl.style.lineHeight = '1.42';
 
-      // Pastikan badge rubrik rata tengah sempurna baik di GUI maupun hasil PNG html2canvas
-      kEl.style.display = 'inline-block';
-      kEl.style.padding = '5px 14px 6px 14px';
-      kEl.style.lineHeight = '1.3';
-      kEl.style.verticalAlign = 'middle';
-      kEl.style.borderWidth = '2px';
-      kEl.style.borderStyle = 'solid';
-      kEl.style.borderColor = theme.accent;
-      kEl.style.backgroundColor = theme.isDark ? 'rgba(0, 0, 0, 0.28)' : 'rgba(255, 255, 255, 0.82)';
+      const hasKicker = Boolean(slideData.kicker && slideData.kicker.trim());
+      const hasHeadline = Boolean(slideData.headline && slideData.headline.trim());
+      const hasBody = Boolean(slideData.body && slideData.body.trim());
+      const accentDotEl = document.getElementById('canvas-accent-dot');
+      if (accentDotEl) {
+        accentDotEl.style.backgroundColor = theme.accent;
+        accentDotEl.style.display = hasKicker ? 'inline-block' : 'none';
+      }
 
-      if (state.activeSlide === 1 && state.slide2Media.scrollMode === 'marquee') {
+      if (hasKicker) {
+        kEl.style.display = 'inline-block';
+        kEl.style.padding = '0px';
+        kEl.style.lineHeight = '1.3';
+        kEl.style.verticalAlign = 'middle';
+        kEl.style.borderWidth = '0px';
+        kEl.style.borderStyle = 'none';
+        kEl.style.backgroundColor = 'transparent';
+      } else {
+        kEl.style.display = 'none';
+      }
+
+      hEl.style.display = hasHeadline ? 'block' : 'none';
+
+      if (!hasBody) {
+        bEl.classList.add('hidden');
+        mBox.classList.add('hidden');
+      } else if (state.activeSlide === 1 && state.slide2Media.scrollMode === 'marquee') {
         bEl.classList.add('hidden');
         mBox.classList.remove('hidden');
         updateSlide2MarqueeText();
@@ -2560,7 +2715,19 @@
         mBox.classList.add('hidden');
       }
 
-      document.getElementById('canvas-accent-dot').style.backgroundColor = theme.accent;
+      const customTextsLayer = document.getElementById('canvas-custom-texts-layer');
+      if (customTextsLayer) {
+        const list = Array.isArray(slideData.customTexts) ? slideData.customTexts : [];
+        customTextsLayer.innerHTML = list.map(box => `
+          <div data-ft-wrap="${box.id}" class="ft-box-wrap absolute pointer-events-auto group" style="left: ${box.x}px; top: ${box.y}px; max-width: 85%;">
+            <div class="ft-controls flex items-center gap-1 mb-0.5 opacity-80 group-hover:opacity-100">
+              <span data-ft-id="${box.id}" class="ft-drag-handle px-1.5 py-0.5 rounded bg-black/70 text-[9px] font-bold text-amber-300 cursor-grab select-none">⋮⋮ Geser</span>
+              <button type="button" onclick="removeFreeTextBox('${box.id}')" class="px-1.5 py-0.5 rounded bg-rose-600/80 text-[9px] font-bold text-white cursor-pointer">✕</button>
+            </div>
+            <div contenteditable="true" spellcheck="false" onfocus="selectFreeTextBox('${box.id}')" oninput="updateFreeTextContent('${box.id}', this.innerText)" class="editable-canvas-text px-1.5 py-0.5 whitespace-pre-wrap break-words" style="font-family: ${box.fontFamily}; font-size: ${box.fontSize}px; font-weight: ${box.bold ? '800' : '500'}; font-style: ${box.italic ? 'italic' : 'normal'}; color: ${box.color}; line-height: 1.25;">${box.text}</div>
+          </div>
+        `).join('');
+      }
       const datelineEl = document.getElementById('canvas-dateline-tag');
       if (datelineEl) {
         datelineEl.textContent = state.dateline;
@@ -2600,8 +2767,8 @@
           : defaultSwipeText;
         swipePill.textContent = pillText;
       }
-      swipePill.style.backgroundColor = theme.isDark ? '#ffffff' : '#111827';
-      swipePill.style.color = theme.isDark ? '#111827' : '#ffffff';
+      swipePill.style.backgroundColor = 'transparent';
+      swipePill.style.color = theme.accent;
     }
 
     // 10. AUDIO BACKSOUND 60s & WAVEFORM SCRUBBER
@@ -3616,6 +3783,9 @@ Dateline: ${state.dateline}`;
           clonedDoc.querySelectorAll('.draggable-logo-item').forEach(node => {
             node.style.outline = 'none';
           });
+          clonedDoc.querySelectorAll('.ft-controls').forEach(node => {
+            node.style.display = 'none';
+          });
           clonedDoc.querySelectorAll('.backdrop-blur-sm, .backdrop-blur-md').forEach(node => {
             node.style.backdropFilter = 'none';
             node.style.webkitBackdropFilter = 'none';
@@ -3632,27 +3802,36 @@ Dateline: ${state.dateline}`;
             }
           }
           const clonedRubrik = clonedDoc.getElementById('canvas-kicker');
+          const clonedDot = clonedDoc.getElementById('canvas-accent-dot');
+          const hasKickerText = Boolean(clonedRubrik && clonedRubrik.textContent && clonedRubrik.textContent.trim().length > 0);
+          if (clonedDot) {
+            clonedDot.style.display = hasKickerText ? 'inline-block' : 'none';
+          }
           if (clonedRubrik) {
-            clonedRubrik.style.display = 'inline-block';
-            clonedRubrik.style.padding = '5px 14px 6px 14px';
-            clonedRubrik.style.whiteSpace = 'normal';
-            clonedRubrik.style.overflow = 'visible';
-            clonedRubrik.style.textOverflow = 'clip';
-            clonedRubrik.style.maxWidth = '100%';
-            clonedRubrik.style.lineHeight = '1.3';
-            clonedRubrik.style.verticalAlign = 'middle';
+            if (hasKickerText) {
+              clonedRubrik.style.display = 'inline-block';
+              clonedRubrik.style.padding = '0px';
+              clonedRubrik.style.whiteSpace = 'normal';
+              clonedRubrik.style.overflow = 'visible';
+              clonedRubrik.style.textOverflow = 'clip';
+              clonedRubrik.style.maxWidth = '100%';
+              clonedRubrik.style.lineHeight = '1.3';
+              clonedRubrik.style.verticalAlign = 'middle';
+            } else {
+              clonedRubrik.style.display = 'none';
+            }
           }
           const clonedCounter = clonedDoc.getElementById('canvas-slide-counter');
           if (clonedCounter && clonedCounter.style.display !== 'none') {
             clonedCounter.style.display = 'inline-block';
             clonedCounter.style.lineHeight = '1.25';
-            clonedCounter.style.padding = '4px 10px 5px 10px';
+            clonedCounter.style.padding = '0px';
           }
           const clonedSwipe = clonedDoc.getElementById('canvas-swipe-pill');
           if (clonedSwipe) {
             clonedSwipe.style.display = 'inline-block';
             clonedSwipe.style.lineHeight = '1.25';
-            clonedSwipe.style.padding = '4px 10px 5px 10px';
+            clonedSwipe.style.padding = '0px';
           }
           clonedDoc.querySelectorAll('.truncate').forEach(node => {
             node.classList.remove('truncate');
@@ -4077,6 +4256,7 @@ Dateline: ${state.dateline}`;
       syncLogoControlsUI();
       initDraggableLogo();
       initDraggableCarouselText();
+      initDraggableFreeTexts();
       selectActiveSlide(0);
       generateAllCopy();
       initWaveformScrubber();
