@@ -703,6 +703,20 @@
           </div>
         </div>
 
+        <!-- CAROUSEL TEXT VERTICAL POSITION BAR (UP / DOWN) -->
+        <div class="w-full bg-obsidian-900/90 border border-white/10 rounded-xl px-2.5 py-1.5 mb-2 flex items-center justify-between gap-2">
+          <span class="text-[9px] font-bold text-gray-400 uppercase shrink-0">Posisi Teks:</span>
+          <div class="flex items-center gap-1.5 flex-1">
+            <button type="button" onclick="shiftCarouselTextY(-8)" class="px-2 py-0.5 rounded bg-white/10 hover:bg-crimson-600 text-[10px] font-bold text-white cursor-pointer" title="Geser Teks ke Atas">▲ Atas</button>
+            <input type="range" id="text-offset-y-range" min="-110" max="110" step="2" value="0" oninput="setCarouselTextY(this.value)" class="w-full h-1.5 bg-obsidian-800 rounded-lg cursor-pointer" title="Geser posisi vertikal teks carousel" />
+            <button type="button" onclick="shiftCarouselTextY(8)" class="px-2 py-0.5 rounded bg-white/10 hover:bg-crimson-600 text-[10px] font-bold text-white cursor-pointer" title="Geser Teks ke Bawah">▼ Bawah</button>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <span id="text-offset-y-val" class="text-[9px] font-mono text-amber-400 w-9 text-right">0px</span>
+            <button type="button" onclick="resetCarouselTextY()" class="px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[9px] font-bold text-gray-300 cursor-pointer" title="Kembalikan ke posisi tengah">Reset</button>
+          </div>
+        </div>
+
         <!-- CANVAS STAGE -->
         <div class="w-full flex items-center justify-center py-1 overflow-hidden">
           <div id="design-canvas" class="relative w-[335px] h-[418px] rounded-2xl overflow-hidden canvas-shadow transition-all duration-300 flex flex-col justify-between select-none" style="background: linear-gradient(145deg, #dc2626 0%, #991b1b 55%, #18181b 100%); color: #ffffff;">
@@ -957,6 +971,21 @@
               <option value="tegas">Tegas & Advokasi Publik</option>
             </select>
           </div>
+        </div>
+
+        <!-- Gemini API Key Config -->
+        <div class="bg-obsidian-950/90 border border-white/10 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="modal-gemini-api-key" class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Gemini API Key (Opsional • Tersimpan di Browser)</label>
+            <span id="gemini-key-status-badge" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-gray-300">Belum Ada Key</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input type="password" id="modal-gemini-api-key" placeholder="Tempel API Key Gemini (AIza...)" class="flex-1 bg-obsidian-900 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white placeholder-gray-500 focus:outline-none focus:border-emerald-400" />
+            <button type="button" onclick="toggleGeminiKeyVisibility()" id="btn-toggle-gemini-key" class="px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-gray-200 cursor-pointer" title="Tampilkan / Sembunyikan API Key">Lihat</button>
+            <button type="button" onclick="saveGeminiApiKey()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-extrabold cursor-pointer">Save Key</button>
+            <button type="button" onclick="clearGeminiApiKey()" id="btn-clear-gemini-key" class="hidden px-2 py-1.5 rounded-lg bg-rose-600/25 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 text-[10px] font-bold cursor-pointer" title="Hapus API Key tersimpan">Hapus</button>
+          </div>
+          <p class="text-[10px] text-gray-400">Disimpan lokal di browser (<code class="text-gray-300">localStorage</code>). Jika kosong, sistem otomatis memakai peracik template lokal.</p>
         </div>
       </div>
 
@@ -1285,14 +1314,16 @@
           headline: DEFAULT_BANK_ITEMS[0].s1Headline,
           body: DEFAULT_BANK_ITEMS[0].s1Body,
           highlight: DEFAULT_BANK_ITEMS[0].s1Highlight,
-          swipeLabel: ''
+          swipeLabel: '',
+          textOffsetY: 0
         },
         {
           kicker: DEFAULT_BANK_ITEMS[0].s2Kicker,
           headline: DEFAULT_BANK_ITEMS[0].s2Headline,
           body: DEFAULT_BANK_ITEMS[0].s2Body,
           highlight: DEFAULT_BANK_ITEMS[0].s2Highlight,
-          swipeLabel: ''
+          swipeLabel: '',
+          textOffsetY: 0
         }
       ],
       slide2Media: {
@@ -1477,6 +1508,68 @@
       if (hEl) hEl.value = s.headline || '';
       if (bEl) bEl.value = s.body || '';
       if (hiEl) hiEl.value = s.highlight || '';
+
+      const yVal = Number(s.textOffsetY || 0);
+      const yRange = document.getElementById('text-offset-y-range');
+      const yLabel = document.getElementById('text-offset-y-val');
+      if (yRange) yRange.value = yVal;
+      if (yLabel) yLabel.textContent = `${yVal}px`;
+    }
+
+    function setCarouselTextY(val) {
+      const clamped = Math.max(-110, Math.min(110, parseInt(val, 10) || 0));
+      state.slides[state.activeSlide].textOffsetY = clamped;
+      const yRange = document.getElementById('text-offset-y-range');
+      const yLabel = document.getElementById('text-offset-y-val');
+      if (yRange) yRange.value = clamped;
+      if (yLabel) yLabel.textContent = `${clamped}px`;
+      renderCanvas();
+    }
+
+    function shiftCarouselTextY(delta) {
+      const cur = Number(state.slides[state.activeSlide].textOffsetY || 0);
+      setCarouselTextY(cur + delta);
+    }
+
+    function resetCarouselTextY() {
+      setCarouselTextY(0);
+    }
+
+    function initDraggableCarouselText() {
+      const card = document.getElementById('canvas-editorial-card');
+      if (!card) return;
+      let dragging = false;
+      let startY = 0;
+      let origY = 0;
+
+      const onDown = (target, clientY) => {
+        if (target && target.closest('.editable-canvas-text')) return false;
+        dragging = true;
+        startY = clientY;
+        origY = Number(state.slides[state.activeSlide].textOffsetY || 0);
+        return true;
+      };
+
+      const onMove = (clientY) => {
+        if (!dragging) return;
+        setCarouselTextY(Math.round(origY + (clientY - startY)));
+      };
+
+      const onUp = () => { dragging = false; };
+
+      card.addEventListener('mousedown', e => {
+        if (onDown(e.target, e.clientY)) e.preventDefault();
+      });
+      window.addEventListener('mousemove', e => onMove(e.clientY));
+      window.addEventListener('mouseup', onUp);
+
+      card.addEventListener('touchstart', e => {
+        if (e.touches.length) onDown(e.target, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchmove', e => {
+        if (dragging && e.touches.length) onMove(e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', onUp);
     }
 
     function applyQuickRubrik(rubrikText) {
@@ -2369,6 +2462,10 @@
           : '';
       }
 
+      const textOffsetY = Number(slideData.textOffsetY || 0);
+      card.style.position = 'relative';
+      card.style.top = `${textOffsetY}px`;
+
       const kEl = document.getElementById('canvas-kicker');
       const hEl = document.getElementById('canvas-headline');
       const bEl = document.getElementById('canvas-body');
@@ -3045,6 +3142,71 @@
     }
 
     // 13. AI RACIK NASKAH MODAL & GEMINI API INTEGRATION
+    const GEMINI_KEY_STORAGE = 'gmn_psi_gemini_api_key';
+
+    function getSavedGeminiApiKey() {
+      try {
+        const inpVal = document.getElementById('modal-gemini-api-key')?.value.trim();
+        if (inpVal) return inpVal;
+        return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function refreshGeminiKeyUI() {
+      let saved = '';
+      try { saved = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim(); } catch (_) {}
+      const inp = document.getElementById('modal-gemini-api-key');
+      const badge = document.getElementById('gemini-key-status-badge');
+      const clearBtn = document.getElementById('btn-clear-gemini-key');
+      if (inp && saved && !inp.value.trim()) inp.value = saved;
+      if (badge) {
+        if (saved) {
+          badge.textContent = 'Tersimpan • Gemini AI Aktif';
+          badge.className = 'text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        } else {
+          badge.textContent = 'Belum Ada Key (Fallback Lokal)';
+          badge.className = 'text-[9px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-gray-300';
+        }
+      }
+      if (clearBtn) clearBtn.classList.toggle('hidden', !saved);
+    }
+
+    function saveGeminiApiKey() {
+      const inp = document.getElementById('modal-gemini-api-key');
+      const keyVal = inp?.value.trim() || '';
+      if (!keyVal) {
+        showToast('Masukkan Gemini API Key terlebih dahulu sebelum menyimpan.');
+        return;
+      }
+      try {
+        localStorage.setItem(GEMINI_KEY_STORAGE, keyVal);
+        refreshGeminiKeyUI();
+        showToast('Gemini API Key berhasil disimpan di browser!');
+      } catch (e) {
+        console.warn(e);
+        showToast('Gagal menyimpan API Key ke browser.');
+      }
+    }
+
+    function clearGeminiApiKey() {
+      try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch (_) {}
+      const inp = document.getElementById('modal-gemini-api-key');
+      if (inp) inp.value = '';
+      refreshGeminiKeyUI();
+      showToast('Gemini API Key dihapus.');
+    }
+
+    function toggleGeminiKeyVisibility() {
+      const inp = document.getElementById('modal-gemini-api-key');
+      const btn = document.getElementById('btn-toggle-gemini-key');
+      if (!inp) return;
+      const isPass = inp.type === 'password';
+      inp.type = isPass ? 'text' : 'password';
+      if (btn) btn.textContent = isPass ? 'Tutup' : 'Lihat';
+    }
+
     function openAiRacikModal() {
       const modal = document.getElementById('ai-racik-modal');
       const catSel = document.getElementById('modal-ai-category');
@@ -3052,6 +3214,7 @@
       const modalInput = document.getElementById('modal-ai-prompt');
       if (catSel) catSel.value = state.category;
       if (quickVal && modalInput && !modalInput.value.trim()) modalInput.value = quickVal;
+      refreshGeminiKeyUI();
       if (modal) modal.classList.remove('hidden');
     }
 
@@ -3077,8 +3240,8 @@
       if (btnQuick) { btnQuick.disabled = true; btnQuick.textContent = 'Meracik...'; }
       if (btnModal) { btnModal.disabled = true; btnModal.innerHTML = '<span>⏳ Sedang Meracik AI...</span>'; }
 
-      const apiKey = "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const apiKey = getSavedGeminiApiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
 
       const systemPrompt = `Anda adalah Content Strategist & Jurnalis Senior profesional untuk GMN (Gajah Muda Nusantara) dan PSI (Partai Super Tbk) yang menjunjung 5 filosofi Gajah: Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan.
 Tugas Anda adalah meracik materi mentah pengguna menjadi konten 2-Slide Carousel Instagram & TikTok yang tajam, akurat, dan menarik dalam Bahasa Indonesia.`;
@@ -3116,8 +3279,11 @@ Dateline: ${state.dateline}`;
       };
 
       try {
+        if (!apiKey) {
+          throw new Error('NO_API_KEY');
+        }
         let resultData = null;
-        for (let attempt = 0; attempt < 3; attempt++) {
+        for (let attempt = 0; attempt < 2; attempt++) {
           const resp = await fetch(apiUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -3130,8 +3296,10 @@ Dateline: ${state.dateline}`;
               resultData = JSON.parse(rawText);
               break;
             }
+          } else if (resp.status === 400 || resp.status === 401 || resp.status === 403) {
+            throw new Error('INVALID_API_KEY');
           }
-          await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+          await new Promise(r => setTimeout(r, 800 * Math.pow(2, attempt)));
         }
 
         if (!resultData) throw new Error('Respons AI kosong');
@@ -3190,7 +3358,13 @@ Dateline: ${state.dateline}`;
         renderCanvas(true);
         generateAllCopy();
         closeAiRacikModal();
-        showToast('Naskah berhasil diracik ke 2 Slide & Caption!');
+        if (err && err.message === 'INVALID_API_KEY') {
+          showToast('API Key Gemini tidak valid — memakai peracik template lokal.');
+        } else if (err && err.message === 'NO_API_KEY') {
+          showToast('Mode template lokal (isi Gemini API Key untuk hasil AI penuh).');
+        } else {
+          showToast('Naskah berhasil diracik ke 2 Slide & Caption!');
+        }
       } finally {
         if (btnQuick) { btnQuick.disabled = false; btnQuick.textContent = 'Generate'; }
         if (btnModal) { btnModal.disabled = false; btnModal.innerHTML = '<span>✨ Generate Sekarang</span>'; }
@@ -3682,10 +3856,12 @@ Dateline: ${state.dateline}`;
     // BOOTSTRAP
     window.addEventListener('DOMContentLoaded', () => {
       loadBankFromStorage();
+      refreshGeminiKeyUI();
       renderColorSwatches();
       syncEditorInputsFromState();
       syncLogoControlsUI();
       initDraggableLogo();
+      initDraggableCarouselText();
       selectActiveSlide(0);
       generateAllCopy();
       initWaveformScrubber();
