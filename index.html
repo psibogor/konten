@@ -9,7 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Merriweather:ital,wght@0,400;0,700;1,400;1,700&family=Montserrat:ital,wght@0,500;0,700;0,800;1,500;1,700&family=Oswald:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,800;1,600;1,800&family=Plus+Kota Bogor+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Poppins:ital,wght@0,400;0,600;0,700;0,800;1,400;1,700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Merriweather:ital,wght@0,400;0,700;1,400;1,700&family=Montserrat:ital,wght@0,500;0,700;0,800;1,500;1,700&family=Oswald:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,800;1,600;1,800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Poppins:ital,wght@0,400;0,600;0,700;0,800;1,400;1,700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -677,7 +677,7 @@
             <span id="inline-active-label" class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Judul</span>
             <select id="inline-font-select" onchange="applyInlineMonitorFont(this.value)" class="bg-obsidian-950 border border-white/10 rounded-lg px-1.5 py-0.5 text-[10px] text-white max-w-[115px] cursor-pointer">
               <option value="'Montserrat', sans-serif">Montserrat</option>
-              <option value="'Plus Jakarta Sans', sans-serif">Kota Bogor Sans</option>
+              <option value="'Plus Jakarta Sans', sans-serif">Jakarta Sans</option>
               <option value="'Poppins', sans-serif">Poppins</option>
               <option value="'Bebas Neue', sans-serif">Bebas Neue</option>
               <option value="'Anton', sans-serif">Anton</option>
@@ -2538,6 +2538,8 @@
       applyTypo(kEl, state.typography.kicker, 10, theme.accent);
       applyTypo(hEl, state.typography.headline, baseH, theme.text);
       applyTypo(bEl, state.typography.body, baseB, theme.text);
+      hEl.style.lineHeight = '1.22';
+      bEl.style.lineHeight = '1.42';
 
       // Pastikan badge rubrik rata tengah sempurna baik di GUI maupun hasil PNG html2canvas
       kEl.style.display = 'inline-block';
@@ -3661,12 +3663,40 @@ Dateline: ${state.dateline}`;
             node.style.lineHeight = '1.3';
           });
           clonedDoc.querySelectorAll('.editable-canvas-text').forEach(node => {
+            node.removeAttribute('contenteditable');
             node.style.outline = 'none';
             node.classList.remove('active-inline-target');
             if (node.id !== 'canvas-swipe-pill' && node.id !== 'canvas-kicker') {
               node.style.backgroundColor = 'transparent';
             }
           });
+          const liveH = document.getElementById('canvas-headline');
+          const clonedH = clonedDoc.getElementById('canvas-headline');
+          if (liveH && clonedH) {
+            const csH = window.getComputedStyle(liveH);
+            const fsH = parseFloat(csH.fontSize) || 16;
+            clonedH.style.display = 'block';
+            clonedH.style.fontSize = `${fsH}px`;
+            clonedH.style.lineHeight = `${Math.round(fsH * 1.22)}px`;
+            clonedH.style.letterSpacing = '0px';
+            clonedH.style.marginTop = '0px';
+            clonedH.style.marginBottom = '8px';
+          }
+          const liveB = document.getElementById('canvas-body');
+          const clonedB = clonedDoc.getElementById('canvas-body');
+          if (liveB && clonedB) {
+            const csB = window.getComputedStyle(liveB);
+            const fsB = parseFloat(csB.fontSize) || 11;
+            clonedB.style.display = liveB.classList.contains('hidden') ? 'none' : 'block';
+            clonedB.style.fontSize = `${fsB}px`;
+            clonedB.style.lineHeight = `${Math.round(fsB * 1.42)}px`;
+            clonedB.style.marginTop = '0px';
+            clonedB.style.marginBottom = '0px';
+          }
+          const clonedRubrikRow = clonedDoc.getElementById('canvas-rubrik-row');
+          if (clonedRubrikRow) {
+            clonedRubrikRow.style.marginBottom = '8px';
+          }
           const footer = clonedDoc.getElementById('canvas-footer');
           if (footer) {
             footer.style.paddingBottom = '16px';
@@ -3759,6 +3789,7 @@ Dateline: ${state.dateline}`;
       fillBar.style.width = '5%';
 
       try {
+        const prevExportSlide = state.activeSlide;
         const s2VidEl = document.getElementById('canvas-bg-video');
         const hasLiveVideoS2 = (state.slide2Media.type === 'video' && state.slide2Media.url && s2VidEl);
         const isMarqueeS2 = (state.slide2Media.scrollMode === 'marquee');
@@ -3769,62 +3800,143 @@ Dateline: ${state.dateline}`;
         });
         const marqueeRect = s2StaticCanvas._marqueeBoxRect || null;
 
-        const outW = 1080;
-        const outH = state.aspectRatio === 'ig-square' ? 1080 : (state.aspectRatio === 'tiktok' ? 1920 : 1350);
+        // Pastikan Slide 2 aktif & terlihat selama perekaman agar browser terus mendekode frame video
+        if (state.activeSlide !== 1) {
+          selectActiveSlide(1);
+        }
+
+        // Gunakan resolusi HD 720p agar encoding MP4 30fps ringan, mulus, dan tidak slow-motion
+        const outW = 720;
+        const outH = state.aspectRatio === 'ig-square' ? 720 : (state.aspectRatio === 'tiktok' ? 1280 : 900);
+        const scaleRatio = outW / 1080;
+        const scaledMarqueeRect = marqueeRect ? {
+          x: Math.round(marqueeRect.x * scaleRatio),
+          y: Math.round(marqueeRect.y * scaleRatio),
+          w: Math.round(marqueeRect.w * scaleRatio),
+          h: Math.round(marqueeRect.h * scaleRatio)
+        } : null;
 
         const recCanvas = document.createElement('canvas');
         recCanvas.width = outW;
         recCanvas.height = outH;
-        const ctx = recCanvas.getContext('2d');
+        const ctx = recCanvas.getContext('2d', { alpha: false });
+
+        const bgAudio = document.getElementById('bg-audio-element');
+        const hasBgMusic = Boolean(state.audio.url && bgAudio);
+        const savedVideoMuted = s2VidEl ? s2VidEl.muted : true;
+        const savedVideoLoop = s2VidEl ? s2VidEl.loop : true;
+
+        // Jika tidak ada musik backsound terpisah, otomatis aktifkan suara asli video Slide 2
+        const hasVideoAudio = Boolean(hasLiveVideoS2 && s2VidEl && (!s2VidEl.muted || !hasBgMusic));
 
         if (hasLiveVideoS2) {
           if (s2VidEl.src !== state.slide2Media.url) s2VidEl.src = state.slide2Media.url;
+          if (!s2VidEl.duration || !isFinite(s2VidEl.duration)) {
+            await new Promise(resolve => {
+              const t = setTimeout(resolve, 1000);
+              s2VidEl.addEventListener('loadedmetadata', () => { clearTimeout(t); resolve(); }, { once: true });
+            });
+          }
+          s2VidEl.playbackRate = 1.0;
+          s2VidEl.loop = true;
+          if (hasVideoAudio) s2VidEl.muted = false;
           s2VidEl.currentTime = 0;
-          await s2VidEl.play().catch(() => {});
+          await new Promise(resolve => {
+            const t = setTimeout(resolve, 400);
+            s2VidEl.addEventListener('seeked', () => { clearTimeout(t); resolve(); }, { once: true });
+          });
         }
 
-        const vidDur = (hasLiveVideoS2 && s2VidEl.duration && isFinite(s2VidEl.duration)) ? Math.min(60, Math.max(5, Math.ceil(s2VidEl.duration))) : 10;
-        const totalSec = state.audio.url ? Math.min(60, Math.max(5, state.audio.durationSec)) : vidDur;
+        const vidDur = (hasLiveVideoS2 && s2VidEl.duration && isFinite(s2VidEl.duration)) ? Math.max(2, s2VidEl.duration) : 10;
+        const audioDur = hasBgMusic ? Math.min(60, Math.max(5, state.audio.durationSec || 30)) : 0;
+        const totalSec = hasLiveVideoS2 ? Math.max(vidDur, audioDur) : (audioDur || 10);
 
         const stream = recCanvas.captureStream(30);
-        let audioCtx = null;
-        let audioSourceNode = null;
-        const bgAudio = document.getElementById('bg-audio-element');
+        const videoTrack = stream.getVideoTracks()[0];
+        let audioDest = null;
+        let connectedSources = [];
 
-        if (state.audio.url && bgAudio) {
+        if (hasBgMusic || hasVideoAudio) {
           try {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            if (!bgAudio._mediaSourceNode) {
-              bgAudio._mediaSourceNode = audioCtx.createMediaElementSource(bgAudio);
+            if (!window._studioAudioCtx) {
+              window._studioAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
             }
-            audioSourceNode = bgAudio._mediaSourceNode;
-            const dest = audioCtx.createMediaStreamDestination();
-            audioSourceNode.connect(dest);
-            audioSourceNode.connect(audioCtx.destination);
-            dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
-            bgAudio.currentTime = state.audio.startSec;
-            await bgAudio.play();
+            const audioCtx = window._studioAudioCtx;
+            if (audioCtx.state === 'suspended') {
+              await audioCtx.resume();
+            }
+            audioDest = audioCtx.createMediaStreamDestination();
+
+            if (hasBgMusic) {
+              if (!bgAudio._mediaSourceNode) {
+                bgAudio._mediaSourceNode = audioCtx.createMediaElementSource(bgAudio);
+                bgAudio._mediaSourceNode.connect(audioCtx.destination);
+              }
+              bgAudio._mediaSourceNode.connect(audioDest);
+              connectedSources.push(bgAudio._mediaSourceNode);
+              bgAudio.currentTime = state.audio.startSec || 0;
+              await bgAudio.play();
+            }
+
+            if (hasVideoAudio) {
+              if (!s2VidEl._mediaSourceNode) {
+                s2VidEl._mediaSourceNode = audioCtx.createMediaElementSource(s2VidEl);
+                s2VidEl._mediaSourceNode.connect(audioCtx.destination);
+              }
+              s2VidEl._mediaSourceNode.connect(audioDest);
+              connectedSources.push(s2VidEl._mediaSourceNode);
+            }
+
+            audioDest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
           } catch (audioErr) {
             console.warn('Audio stream fallback:', audioErr);
+            showToast('Audio gagal direkam ke video: ' + (audioErr?.message || 'error'));
           }
         }
 
-        const mimeCandidates = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+        if (hasLiveVideoS2) {
+          await s2VidEl.play().catch(() => {});
+        }
+
+        // Prioritaskan format MP4 (H.264 + AAC/Opus) agar hasil unduhan langsung berformat .mp4
+        const mimeCandidates = [
+          'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+          'video/mp4;codecs=avc1.42E01E,opus',
+          'video/mp4;codecs=avc1,mp4a.40.2',
+          'video/mp4',
+          'video/webm;codecs=vp8,opus',
+          'video/webm;codecs=vp9,opus',
+          'video/webm'
+        ];
         const chosenMime = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
-        const recorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime, videoBitsPerSecond: 4500000 }) : new MediaRecorder(stream);
+        const recorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime, videoBitsPerSecond: 2800000 }) : new MediaRecorder(stream);
 
         const chunks = [];
         recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
 
+        let renderTimer = null;
         recorder.onstop = () => {
+          if (renderTimer) clearInterval(renderTimer);
           if (bgAudio) bgAudio.pause();
+          if (s2VidEl) {
+            s2VidEl.muted = savedVideoMuted;
+            s2VidEl.loop = savedVideoLoop;
+          }
+          if (audioDest) {
+            connectedSources.forEach(srcNode => {
+              try { srcNode.disconnect(audioDest); } catch (_) {}
+            });
+          }
+          if (prevExportSlide !== state.activeSlide) {
+            selectActiveSlide(prevExportSlide);
+          }
           const isMp4 = (recorder.mimeType || '').includes('mp4');
           const ext = isMp4 ? 'mp4' : 'webm';
-          const blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
+          const blob = new Blob(chunks, { type: recorder.mimeType || 'video/mp4' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `PSI-Carousel-${state.category}-${Date.now()}.${ext}`;
+          a.download = `PSI-Slide2-${state.category}-${Date.now()}.${ext}`;
           a.click();
 
           btn.disabled = false;
@@ -3832,15 +3944,15 @@ Dateline: ${state.dateline}`;
           showToast(`Video Slide 2 (${ext.toUpperCase()}) berhasil diunduh!`);
         };
 
-        recorder.start(250);
+        recorder.start(200);
         const startTime = performance.now();
 
         const activeTheme = BRAND_THEMES.find(t => t.id === state.themeId) || BRAND_THEMES[0];
         const bodyColor = (state.typography.body && state.typography.body.color) ? state.typography.body.color : activeTheme.text;
         const bodyFontSize = Math.round((12 * ((state.typography.body && state.typography.body.sizePct) || 100) / 100) * (outW / 335));
 
-        function drawFrameLoop(now) {
-          const elapsed = (now - startTime) / 1000;
+        function drawFrameStep() {
+          const elapsed = (performance.now() - startTime) / 1000;
           const pct = Math.min(100, Math.round((elapsed / totalSec) * 100));
           stepText.textContent = `Merekam Video Slide 2 • ${elapsed.toFixed(1)}d / ${totalSec}d`;
           pctText.textContent = `${pct}%`;
@@ -3882,36 +3994,53 @@ Dateline: ${state.dateline}`;
             ctx.drawImage(s2StaticCanvas, 0, 0, outW, outH);
           }
 
-          if (isMarqueeS2 && marqueeRect) {
+          if (isMarqueeS2 && scaledMarqueeRect) {
             const tickerText = `📰 ${state.slides[1].body || ''}   •   PSI   •   `;
             const speedMult = state.slide2Media.sliderSpeed || 1.0;
-            const padX = 16;
+            const padX = 12;
             ctx.save();
             ctx.beginPath();
-            ctx.rect(marqueeRect.x + padX, marqueeRect.y, Math.max(10, marqueeRect.w - padX * 2), marqueeRect.h);
+            ctx.rect(scaledMarqueeRect.x + padX, scaledMarqueeRect.y, Math.max(10, scaledMarqueeRect.w - padX * 2), scaledMarqueeRect.h);
             ctx.clip();
             ctx.fillStyle = bodyColor;
-            ctx.font = `600 ${Math.max(22, Math.min(44, bodyFontSize))}px "Plus Jakarta Sans", sans-serif`;
+            ctx.font = `600 ${Math.max(16, Math.min(32, bodyFontSize))}px "Plus Jakarta Sans", sans-serif`;
             ctx.textBaseline = 'middle';
-            const textW = Math.max(400, ctx.measureText(tickerText).width);
-            const shiftPx = (elapsed * 140 * speedMult) % textW;
+            const textW = Math.max(280, ctx.measureText(tickerText).width);
+            const shiftPx = (elapsed * 100 * speedMult) % textW;
             const offsetX = state.slide2Media.sliderDir === 'ltr'
               ? (-textW + shiftPx)
               : -shiftPx;
-            const centerY = marqueeRect.y + (marqueeRect.h / 2);
-            ctx.fillText(tickerText, marqueeRect.x + padX + offsetX, centerY);
-            ctx.fillText(tickerText, marqueeRect.x + padX + offsetX + textW, centerY);
+            const centerY = scaledMarqueeRect.y + (scaledMarqueeRect.h / 2);
+            ctx.fillText(tickerText, scaledMarqueeRect.x + padX + offsetX, centerY);
+            ctx.fillText(tickerText, scaledMarqueeRect.x + padX + offsetX + textW, centerY);
             ctx.restore();
           }
 
-          if (elapsed < totalSec) {
-            requestAnimationFrame(drawFrameLoop);
-          } else {
-            recorder.stop();
+          if (videoTrack && typeof videoTrack.requestFrame === 'function') {
+            videoTrack.requestFrame();
+          }
+
+          if (hasBgMusic && bgAudio && audioDur > 0) {
+            const clipEnd = (state.audio.startSec || 0) + audioDur;
+            if (bgAudio.currentTime >= clipEnd || bgAudio.ended) {
+              bgAudio.currentTime = state.audio.startSec || 0;
+              bgAudio.play().catch(() => {});
+            }
+          }
+
+          if (elapsed >= totalSec) {
+            if (renderTimer) {
+              clearInterval(renderTimer);
+              renderTimer = null;
+            }
+            if (recorder.state === 'recording') {
+              recorder.stop();
+            }
           }
         }
 
-        requestAnimationFrame(drawFrameLoop);
+        drawFrameStep();
+        renderTimer = setInterval(drawFrameStep, 1000 / 30);
       } catch (err) {
         console.error(err);
         btn.disabled = false;
