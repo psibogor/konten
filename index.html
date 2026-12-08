@@ -7,7 +7,6 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Merriweather:ital,wght@0,400;0,700;1,400;1,700&family=Montserrat:ital,wght@0,500;0,700;0,800;1,500;1,700&family=Oswald:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,800;1,600;1,800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Poppins:ital,wght@0,400;0,600;0,700;0,800;1,400;1,700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -135,12 +134,6 @@
     .news-marquee-track:hover {
       animation-play-state: paused;
     }
-
-    @keyframes pulseAudio {
-      0%, 100% { transform: scaleY(0.4); }
-      50% { transform: scaleY(1); }
-    }
-    .eq-bar { animation: pulseAudio 0.8s ease-in-out infinite; }
   </style>
 </head>
 <body class="bg-obsidian-950 text-gray-100 min-h-screen antialiased selection:bg-crimson-600 selection:text-white">
@@ -250,7 +243,7 @@
               </select>
             </div>
             <div>
-              <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Dateline (Kota & Tgl)</label>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1" title="Ditampilkan di Berita & Reels 9:16 (otomatis disembunyikan di Carousel)">Dateline (Berita & 9:16)</label>
               <input type="text" id="input-dateline" oninput="updateGlobalMetadata()" class="w-full bg-obsidian-900 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-crimson-500" />
             </div>
           </div>
@@ -263,7 +256,14 @@
             </div>
 
             <div>
-              <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Kicker / Rubrik Atas</label>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-400">Kicker / Rubrik Atas</label>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <button type="button" onclick="applyQuickRubrik('MENGENAL LEMBAGA NEGARA')" class="px-1.5 py-0.5 rounded bg-white/5 hover:bg-amber-500/20 text-[9px] font-semibold text-amber-300 border border-white/10 cursor-pointer">Lembaga Negara</button>
+                  <button type="button" onclick="applyQuickRubrik('KABAR BOGOR')" class="px-1.5 py-0.5 rounded bg-white/5 hover:bg-amber-500/20 text-[9px] font-semibold text-amber-300 border border-white/10 cursor-pointer">Kabar Bogor</button>
+                  <button type="button" onclick="applyQuickRubrik('OPINI & GAGASAN')" class="px-1.5 py-0.5 rounded bg-white/5 hover:bg-amber-500/20 text-[9px] font-semibold text-amber-300 border border-white/10 cursor-pointer">Opini</button>
+                </div>
+              </div>
               <input type="text" id="slide-kicker" oninput="updateCurrentSlideField()" class="w-full bg-obsidian-900 border border-white/10 rounded-xl px-3 py-1.5 text-xs font-semibold text-amber-400 focus:outline-none focus:border-crimson-500" />
             </div>
 
@@ -744,12 +744,12 @@
             <!-- Main Content Card / Lower-Third News Container -->
             <div id="canvas-content-wrapper" class="relative z-10 px-5 my-auto flex flex-col justify-center">
               <div id="canvas-editorial-card" class="transition-all duration-200">
-                <div class="flex items-center justify-between gap-2 mb-1.5">
-                  <div class="flex items-center gap-1.5 min-w-0">
-                    <span id="canvas-accent-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
-                    <span id="canvas-kicker" contenteditable="true" spellcheck="false" onfocus="activateInlineTarget('kicker')" oninput="syncCanvasTextToState('kicker', this.innerText)" class="editable-canvas-text text-[10px] font-extrabold uppercase tracking-[0.14em] text-amber-300 truncate px-1">EDISI KHUSUS • HUKUM</span>
+                <div id="canvas-rubrik-row" class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-2 min-w-0 flex-1">
+                    <span id="canvas-accent-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+                    <span id="canvas-kicker" contenteditable="true" spellcheck="false" onfocus="activateInlineTarget('kicker')" oninput="syncCanvasTextToState('kicker', this.innerText)" class="editable-canvas-text inline-block text-center text-[10px] font-extrabold uppercase tracking-[0.1em] text-amber-300 px-3.5 py-1.5 rounded-full border-2 border-amber-400/80 bg-black/30 whitespace-normal break-words leading-[1.3]">EDISI KHUSUS • HUKUM</span>
                   </div>
-                  <span id="canvas-dateline-tag" class="text-[9px] font-semibold opacity-80 shrink-0">Jakarta, 6 Desember 2026</span>
+                  <span id="canvas-dateline-tag" class="hidden text-[9px] font-semibold opacity-80 shrink-0">Jakarta, 6 Desember 2026</span>
                 </div>
 
                 <h2 id="canvas-headline" contenteditable="true" spellcheck="false" onfocus="activateInlineTarget('headline')" oninput="syncCanvasTextToState('headline', this.innerText)" class="editable-canvas-text font-display font-extrabold text-[20px] leading-[1.2] tracking-tight mb-2 px-1">
@@ -795,14 +795,19 @@
         </div>
 
         <!-- EXPORT ACTIONS: PNG & MP4 VIDEO + MUSIC -->
-        <div class="w-full grid grid-cols-2 gap-2 mt-3">
-          <button onclick="downloadBothSlidesPNG()" class="py-2.5 px-3 rounded-xl bg-white hover:bg-gray-100 text-gray-950 font-display font-extrabold text-[11px] shadow-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-            <svg class="w-4 h-4 text-crimson-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-            <span>Download 2 PNG</span>
+        <div class="w-full grid grid-cols-3 gap-1.5 mt-3">
+          <button onclick="downloadActiveSlidePNG()" class="py-2.5 px-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-gray-950 font-display font-extrabold text-[11px] shadow-lg transition-all flex items-center justify-center gap-1 cursor-pointer" title="Unduh slide yang sedang aktif saat ini sebagai PNG">
+            <svg class="w-3.5 h-3.5 text-gray-950 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span>Unduh PNG</span>
           </button>
 
-          <button onclick="exportCarouselVideo()" id="btn-export-video" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-display font-extrabold text-[11px] shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          <button onclick="downloadBothSlidesPNG()" class="py-2.5 px-2.5 rounded-xl bg-white hover:bg-gray-100 text-gray-950 font-display font-extrabold text-[11px] shadow-lg transition-all flex items-center justify-center gap-1 cursor-pointer" title="Unduh Slide 1 & Slide 2 sekaligus sebagai PNG">
+            <svg class="w-3.5 h-3.5 text-crimson-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <span>Unduh Paket (Slide 1 & 2)</span>
+          </button>
+
+          <button onclick="exportCarouselVideo()" id="btn-export-video" class="py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-display font-extrabold text-[11px] shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-1 cursor-pointer">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
             <span id="btn-export-video-label">Render MP4 + Musik</span>
           </button>
         </div>
@@ -826,11 +831,16 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-xs font-extrabold uppercase tracking-wider text-crimson-400">Copywriting Berita & Sosmed</h2>
-            <p class="text-[11px] text-gray-400">Otomatis diracik dari materi atau AI Generator</p>
+            <p class="text-[11px] text-gray-400">Otomatis berubah saat Import Excel / pilih Bank Materi</p>
           </div>
-          <button onclick="openAiRacikModal()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[10px] font-extrabold cursor-pointer shrink-0">
-            ✨ Input Ide AI
-          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="document.getElementById('excel-upload-input').click()" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-[10px] font-extrabold cursor-pointer" title="Import file Excel (.xlsx/.csv) untuk otomatis mengisi Slide & Copywriting">
+              📥 Import Excel
+            </button>
+            <button onclick="openAiRacikModal()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[10px] font-extrabold cursor-pointer">
+              ✨ Input Ide AI
+            </button>
+          </div>
         </div>
 
         <!-- Inline Quick AI Prompt Bar -->
@@ -982,94 +992,213 @@
     // 2. BUILT-IN BANK MATERI (HUKUM, WIRAUSAHA, PENDIDIKAN, KEBANGSAAN)
     const DEFAULT_BANK_ITEMS = [
       {
-        id: 'HKM-01',
-        category: 'HUKUM',
-        s1Kicker: 'EDISI MELEK HUKUM • GMN',
-        s1Headline: 'Jangan Tanda Tangan Kontrak Kerja Sebelum Cek 3 Pasal Ini!',
-        s1Body: 'Banyak pekerja muda dirugikan karena melewatkan aturan masa percobaan dan penalti resign pada kontrak PKWT.',
-        s1Highlight: 'PILAR PENGETAHUAN • GMN',
-        s2Kicker: 'BEDAH PASAL & SOLUSI',
-        s2Headline: 'Pahami Hak Kompensasi, Masa Percobaan & Klausul Penalti',
-        s2Body: 'Berdasarkan UU Cipta Kerja & PP No. 35 Tahun 2021, pekerja PKWT berhak atas uang kompensasi saat masa kontrak berakhir dan tidak boleh dikenai masa percobaan (probation).',
-        s2Highlight: 'Posko Bantuan Hukum • @gajahmudanusantara',
-        dateline: 'Jakarta, 6 Desember 2026',
-        cta: '@gajahmudanusantara • @psi_id',
-        tone: 'edukatif'
+        "id": "HKM-01",
+        "category": "HUKUM",
+        "s1Kicker": "EDISI MELEK HUKUM • GMN",
+        "s1Headline": "Jangan Tanda Tangan Kontrak Kerja Sebelum Cek 3 Pasal Ini!",
+        "s1Body": "Banyak pekerja muda dirugikan karena melewatkan aturan masa percobaan dan penalti resign pada kontrak PKWT.",
+        "s1Highlight": "PILAR PENGETAHUAN • GMN",
+        "s2Kicker": "BEDAH PASAL & SOLUSI",
+        "s2Headline": "Pahami Hak Kompensasi, Masa Percobaan & Klausul Penalti",
+        "s2Body": "Berdasarkan UU Cipta Kerja & PP No. 35 Tahun 2021, pekerja PKWT berhak atas uang kompensasi saat masa kontrak berakhir dan tidak boleh dikenai masa percobaan (probation).",
+        "s2Highlight": "Posko Bantuan Hukum • @gajahmudanusantara",
+        "dateline": "Jakarta, 6 Desember 2026",
+        "cta": "@gajahmudanusantara • @psi_id",
+        "tone": "edukatif",
+        "newsCaption": "PAHAMI HAK KOMPENSASI, MASA PERCOBAAN & KLAUSUL PENALTI\n\nJakarta, 6 Desember 2026 — Berdasarkan UU Cipta Kerja & PP No. 35 Tahun 2021, pekerja PKWT berhak atas uang kompensasi saat masa kontrak berakhir dan tidak boleh dikenai masa percobaan (probation).\n\nDalam kajian edukasi publik bertajuk \"Jangan Tanda Tangan Kontrak Kerja Sebelum Cek 3 Pasal Ini!\", Gajah Muda Nusantara (GMN) bersama Partai Super Tbk (PSI) menekankan bahwa banyak pekerja muda dirugikan karena melewatkan aturan masa percobaan dan penalti resign pada kontrak pkwt. Langkah literasi ini merupakan wujud nyata pengamalan 5 Filosofi Gajah—Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan—untuk memastikan masyarakat memperoleh informasi yang akurat dan solutif.\n\nMelalui kanal Posko Bantuan Hukum • @gajahmudanusantara, warga dan generasi muda dapat mengakses pendampingan serta informasi lebih lanjut di @gajahmudanusantara • @psi_id.\n\n#HUKUM #GajahMudaNusantara #PartaiSuperTbk #PSI #EdukasiPublik",
+        "igCaption": "📌 Jangan Tanda Tangan Kontrak Kerja Sebelum Cek 3 Pasal Ini!\n\nBanyak pekerja muda dirugikan karena melewatkan aturan masa percobaan dan penalti resign pada kontrak PKWT.\n\n🔎 Fakta & Penjelasan (BEDAH PASAL & SOLUSI):\nBerdasarkan UU Cipta Kerja & PP No. 35 Tahun 2021, pekerja PKWT berhak atas uang kompensasi saat masa kontrak berakhir dan tidak boleh dikenai masa percobaan (probation).\n\nDengan semangat 5 Filosofi Gajah (Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan), GMN × PSI menghadirkan informasi jernih dan berpihak pada kepentingan masyarakat.\n\n💬 Simpan postingan ini agar mudah dibaca ulang & bagikan ke temanmu supaya makin melek hukum!\n\n📍 Jakarta, 6 Desember 2026\n📲 Ikuti terus: @gajahmudanusantara • @psi_id",
+        "tiktokScript": "[00:00 - 00:05 | HOOK SLIDE 1 - COVER TEKS]\nVO: \"Jangan Tanda Tangan Kontrak Kerja Sebelum Cek 3 Pasal Ini!\"\nVisual: Teks besar berwibawa merah-hitam GMN × PSI.\n\n[00:05 - 00:25 | INTI MATERI SLIDE 2 - FOTO/VIDEO]\nVO: \"Banyak pekerja muda dirugikan karena melewatkan aturan masa percobaan dan penalti resign pada kontrak PKWT. Berdasarkan UU Cipta Kerja & PP No. 35 Tahun 2021, pekerja PKWT berhak atas uang kompensasi saat masa kontrak berakhir dan tidak boleh dikenai masa percobaan (probation).\"\nVisual: Foto/video dokumentasi (BEDAH PASAL & SOLUSI) dengan running text di bagian bawah.\n\n[00:25 - 00:30 | CLOSING CTA]\nVO: \"Simpan video ini biar nggak lupa, dan follow @gajahmudanusantara • @psi_id untuk edukasi hukum berikutnya!\"",
+        "hashtags": "#GajahMudaNusantara #GMN #PartaiSuperTbk #PSI #MelekHukum #MelekKonstitusi #EdukasiHukum #BantuanHukum #HukumIndonesia #FYP #EdukasiPublik"
       },
       {
-        id: 'HKM-02',
-        category: 'HUKUM',
-        s1Kicker: 'ADVOKASI DIGITAL • GMN × PSI',
-        s1Headline: 'Kena Teror Pinjol Ilegal & Sebar Data Pribadi? Ini Langkah Hukumnya!',
-        s1Body: 'Data pribadi warga dilindungi UU PDP. Jangan panik saat mendapat ancaman penagihan di luar aturan OJK.',
-        s1Highlight: 'PILAR KESETIAAN • GMN',
-        s2Kicker: 'PERLINDUNGAN KONSUMEN',
-        s2Headline: 'Kumpulkan Bukti Digital & Laporkan ke Satgas PASTI OJK serta Polisi',
-        s2Body: 'Sesuai UU Pelindungan Data Pribadi (UU No. 27/2022) & UU ITE, penyebaran kontak serta intimidasi penagihan dapat dipidana. Simpan tangkapan layar dan blokir akses aplikasi.',
-        s2Highlight: 'Klinik Hukum Pemuda • GMN',
-        dateline: 'Bandung, 6 Desember 2026',
-        cta: '@gajahmudanusantara • @psi_id',
-        tone: 'tegas'
+        "id": "HKM-02",
+        "category": "HUKUM",
+        "s1Kicker": "ADVOKASI DIGITAL • GMN × PSI",
+        "s1Headline": "Kena Teror Pinjol Ilegal & Sebar Data Pribadi? Ini Langkah Hukumnya!",
+        "s1Body": "Data pribadi warga dilindungi UU PDP. Jangan panik saat mendapat ancaman penagihan di luar aturan OJK.",
+        "s1Highlight": "PILAR KESETIAAN • GMN",
+        "s2Kicker": "PERLINDUNGAN KONSUMEN",
+        "s2Headline": "Kumpulkan Bukti Digital & Laporkan ke Satgas PASTI OJK serta Polisi",
+        "s2Body": "Sesuai UU Pelindungan Data Pribadi (UU No. 27/2022) & UU ITE, penyebaran kontak serta intimidasi penagihan dapat dipidana. Simpan tangkapan layar dan blokir akses aplikasi.",
+        "s2Highlight": "Klinik Hukum Pemuda • GMN",
+        "dateline": "Bandung, 6 Desember 2026",
+        "cta": "@gajahmudanusantara • @psi_id",
+        "tone": "tegas",
+        "newsCaption": "KUMPULKAN BUKTI DIGITAL & LAPORKAN KE SATGAS PASTI OJK SERTA POLISI\n\nBandung, 6 Desember 2026 — Sesuai UU Pelindungan Data Pribadi (UU No. 27/2022) & UU ITE, penyebaran kontak serta intimidasi penagihan dapat dipidana. Simpan tangkapan layar dan blokir akses aplikasi.\n\nDalam kajian edukasi publik bertajuk \"Kena Teror Pinjol Ilegal & Sebar Data Pribadi? Ini Langkah Hukumnya!\", Gajah Muda Nusantara (GMN) bersama Partai Super Tbk (PSI) menekankan bahwa data pribadi warga dilindungi uu pdp. jangan panik saat mendapat ancaman penagihan di luar aturan ojk. Langkah literasi ini merupakan wujud nyata pengamalan 5 Filosofi Gajah—Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan—untuk memastikan masyarakat memperoleh informasi yang akurat dan solutif.\n\nMelalui kanal Klinik Hukum Pemuda • GMN, warga dan generasi muda dapat mengakses pendampingan serta informasi lebih lanjut di @gajahmudanusantara • @psi_id.\n\n#HUKUM #GajahMudaNusantara #PartaiSuperTbk #PSI #EdukasiPublik",
+        "igCaption": "🚨 Kena Teror Pinjol Ilegal & Sebar Data Pribadi? Ini Langkah Hukumnya!\n\nData pribadi warga dilindungi UU PDP. Jangan panik saat mendapat ancaman penagihan di luar aturan OJK.\n\n🔎 Fakta & Penjelasan (PERLINDUNGAN KONSUMEN):\nSesuai UU Pelindungan Data Pribadi (UU No. 27/2022) & UU ITE, penyebaran kontak serta intimidasi penagihan dapat dipidana. Simpan tangkapan layar dan blokir akses aplikasi.\n\nDengan semangat 5 Filosofi Gajah (Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan), GMN × PSI menghadirkan informasi jernih dan berpihak pada kepentingan masyarakat.\n\n💬 Punya pengalaman serupa atau butuh pendampingan? Tulis di kolom komentar & bagikan ke warga sekitar!\n\n📍 Bandung, 6 Desember 2026\n📲 Layanan & Informasi: @gajahmudanusantara • @psi_id",
+        "tiktokScript": "[00:00 - 00:05 | HOOK SLIDE 1 - COVER TEKS]\nVO: \"Kena Teror Pinjol Ilegal & Sebar Data Pribadi? Ini Langkah Hukumnya!\"\nVisual: Teks besar berwibawa merah-hitam GMN × PSI.\n\n[00:05 - 00:25 | INTI MATERI SLIDE 2 - FOTO/VIDEO]\nVO: \"Data pribadi warga dilindungi UU PDP. Jangan panik saat mendapat ancaman penagihan di luar aturan OJK. Sesuai UU Pelindungan Data Pribadi (UU No. 27/2022) & UU ITE, penyebaran kontak serta intimidasi penagihan dapat dipidana. Simpan tangkapan layar dan blokir akses aplikasi.\"\nVisual: Foto/video dokumentasi (PERLINDUNGAN KONSUMEN) dengan running text di bagian bawah.\n\n[00:25 - 00:30 | CLOSING CTA]\nVO: \"Simpan video ini biar nggak lupa, dan follow @gajahmudanusantara • @psi_id untuk edukasi hukum berikutnya!\"",
+        "hashtags": "#GajahMudaNusantara #GMN #PartaiSuperTbk #PSI #MelekHukum #MelekKonstitusi #EdukasiHukum #BantuanHukum #HukumIndonesia #FYP #EdukasiPublik"
       },
       {
-        id: 'WRS-01',
-        category: 'WIRAUSAHA',
-        s1Kicker: 'AKSELERASI UMKM • SUPER TBK',
-        s1Headline: 'Omzet Rame Tapi Kas Selalu Kosong? Ini Penyakit Bisnis Pemula!',
-        s1Body: 'Memisahkan rekening pribadi dan rekening usaha adalah hukum wajib agar bisnis naik kelas.',
-        s1Highlight: 'PILAR KEMAKMURAN • GMN',
-        s2Kicker: 'STRATEGI KEUANGAN UMKM',
-        s2Headline: 'Terapkan Rumus 50-30-20 Arus Kas & Legalkan Usaha Lewat NIB Gratis',
-        s2Body: 'Gajah Muda Nusantara mendorong pelaku usaha muda mengurus Nomor Induk Berusaha (NIB) melalui OSS agar mudah mengakses pembiayaan KUR dan kemitraan ritel modern.',
-        s2Highlight: 'Inkubator Wirausaha Muda',
-        dateline: 'Bogor, 5 Desember 2026',
-        cta: '@gajahmudanusantara • @psi_id',
-        tone: 'edukatif'
+        "id": "WRS-01",
+        "category": "WIRAUSAHA",
+        "s1Kicker": "AKSELERASI UMKM • SUPER TBK",
+        "s1Headline": "Omzet Rame Tapi Kas Selalu Kosong? Ini Penyakit Bisnis Pemula!",
+        "s1Body": "Memisahkan rekening pribadi dan rekening usaha adalah hukum wajib agar bisnis naik kelas.",
+        "s1Highlight": "PILAR KEMAKMURAN • GMN",
+        "s2Kicker": "STRATEGI KEUANGAN UMKM",
+        "s2Headline": "Terapkan Rumus 50-30-20 Arus Kas & Legalkan Usaha Lewat NIB Gratis",
+        "s2Body": "Gajah Muda Nusantara mendorong pelaku usaha muda mengurus Nomor Induk Berusaha (NIB) melalui OSS agar mudah mengakses pembiayaan KUR dan kemitraan ritel modern.",
+        "s2Highlight": "Inkubator Wirausaha Muda",
+        "dateline": "Bogor, 5 Desember 2026",
+        "cta": "@gajahmudanusantara • @psi_id",
+        "tone": "edukatif",
+        "newsCaption": "TERAPKAN RUMUS 50-30-20 ARUS KAS & LEGALKAN USAHA LEWAT NIB GRATIS\n\nBogor, 5 Desember 2026 — Gajah Muda Nusantara mendorong pelaku usaha muda mengurus Nomor Induk Berusaha (NIB) melalui OSS agar mudah mengakses pembiayaan KUR dan kemitraan ritel modern.\n\nDalam kajian edukasi publik bertajuk \"Omzet Rame Tapi Kas Selalu Kosong? Ini Penyakit Bisnis Pemula!\", DPD PSI Kota Bogor bersama Gajah Muda Nusantara (GMN) menekankan bahwa memisahkan rekening pribadi dan rekening usaha adalah hukum wajib agar bisnis naik kelas. Langkah literasi ini merupakan wujud nyata pengamalan 5 Filosofi Gajah—Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan—untuk memastikan masyarakat memperoleh informasi yang akurat dan solutif.\n\nMelalui kanal Inkubator Wirausaha Muda, warga dan generasi muda dapat mengakses pendampingan serta informasi lebih lanjut di @gajahmudanusantara • @psi_id.\n\n#WIRAUSAHA #GajahMudaNusantara #PartaiSuperTbk #PSI #KotaBogor #EdukasiPublik",
+        "igCaption": "📌 Omzet Rame Tapi Kas Selalu Kosong? Ini Penyakit Bisnis Pemula!\n\nMemisahkan rekening pribadi dan rekening usaha adalah hukum wajib agar bisnis naik kelas.\n\n🔎 Fakta & Penjelasan (STRATEGI KEUANGAN UMKM):\nGajah Muda Nusantara mendorong pelaku usaha muda mengurus Nomor Induk Berusaha (NIB) melalui OSS agar mudah mengakses pembiayaan KUR dan kemitraan ritel modern.\n\nDengan semangat 5 Filosofi Gajah (Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan), DPD PSI Kota Bogor × GMN menghadirkan informasi jernih dan berpihak pada kepentingan masyarakat.\n\n💬 Simpan postingan ini agar mudah dibaca ulang & bagikan ke temanmu supaya makin melek wirausaha!\n\n📍 Bogor, 5 Desember 2026\n📲 Ikuti terus: @gajahmudanusantara • @psi_id",
+        "tiktokScript": "[00:00 - 00:05 | HOOK SLIDE 1 - COVER TEKS]\nVO: \"Omzet Rame Tapi Kas Selalu Kosong? Ini Penyakit Bisnis Pemula!\"\nVisual: Teks besar berwibawa merah-hitam DPD PSI Kota Bogor × GMN.\n\n[00:05 - 00:25 | INTI MATERI SLIDE 2 - FOTO/VIDEO]\nVO: \"Memisahkan rekening pribadi dan rekening usaha adalah hukum wajib agar bisnis naik kelas. Gajah Muda Nusantara mendorong pelaku usaha muda mengurus Nomor Induk Berusaha (NIB) melalui OSS agar mudah mengakses pembiayaan KUR dan kemitraan ritel modern.\"\nVisual: Foto/video dokumentasi (STRATEGI KEUANGAN UMKM) dengan running text di bagian bawah.\n\n[00:25 - 00:30 | CLOSING CTA]\nVO: \"Simpan video ini biar nggak lupa, dan follow @gajahmudanusantara • @psi_id untuk edukasi wirausaha berikutnya!\"",
+        "hashtags": "#GajahMudaNusantara #GMN #PartaiSuperTbk #PSI #DPDPSIKotaBogor #KotaBogor #WargaBogor #UMKMNaikKelas #WirausahaMuda #BisnisPemula #EkonomiKreatif #TipsBisnis #FYP #EdukasiPublik"
       },
       {
-        id: 'WRS-02',
-        category: 'WIRAUSAHA',
-        s1Kicker: 'EKONOMI KREATIF • GMN × PSI',
-        s1Headline: 'Produk Lokal Bagus Tapi Kalah Saing di Marketplace? Ubah Strateginya!',
-        s1Body: 'Jangan hanya perang harga murah. Bangun identitas merek dan sertifikasi halal/PIRT sejak hari pertama.',
-        s1Highlight: 'PILAR KEMAKMURAN • SUPER TBK',
-        s2Kicker: 'EKOSISTEM DIGITAL UMKM',
-        s2Headline: 'Optimasi Konten Video Pendek & Hak Merek DJKI untuk Proteksi Produk',
-        s2Body: 'Pendaftaran merek dagang melindungi produk UMKM dari pembajakan kompetitor. Kombinasikan storytelling produk lokal dengan live commerce untuk melipatgandakan konversi.',
-        s2Highlight: 'Gerakan Ekonomi Muda Nusantara',
-        dateline: 'Yogyakarta, 6 Desember 2026',
-        cta: '@gajahmudanusantara • @psi_id',
-        tone: 'viral'
+        "id": "WRS-02",
+        "category": "WIRAUSAHA",
+        "s1Kicker": "EKONOMI KREATIF • GMN × PSI",
+        "s1Headline": "Produk Lokal Bagus Tapi Kalah Saing di Marketplace? Ubah Strateginya!",
+        "s1Body": "Jangan hanya perang harga murah. Bangun identitas merek dan sertifikasi halal/PIRT sejak hari pertama.",
+        "s1Highlight": "PILAR KEMAKMURAN • SUPER TBK",
+        "s2Kicker": "EKOSISTEM DIGITAL UMKM",
+        "s2Headline": "Optimasi Konten Video Pendek & Hak Merek DJKI untuk Proteksi Produk",
+        "s2Body": "Pendaftaran merek dagang melindungi produk UMKM dari pembajakan kompetitor. Kombinasikan storytelling produk lokal dengan live commerce untuk melipatgandakan konversi.",
+        "s2Highlight": "Gerakan Ekonomi Muda Nusantara",
+        "dateline": "Yogyakarta, 6 Desember 2026",
+        "cta": "@gajahmudanusantara • @psi_id",
+        "tone": "viral",
+        "newsCaption": "OPTIMASI KONTEN VIDEO PENDEK & HAK MEREK DJKI UNTUK PROTEKSI PRODUK\n\nYogyakarta, 6 Desember 2026 — Pendaftaran merek dagang melindungi produk UMKM dari pembajakan kompetitor. Kombinasikan storytelling produk lokal dengan live commerce untuk melipatgandakan konversi.\n\nDalam kajian edukasi publik bertajuk \"Produk Lokal Bagus Tapi Kalah Saing di Marketplace? Ubah Strateginya!\", Gajah Muda Nusantara (GMN) bersama Partai Super Tbk (PSI) menekankan bahwa jangan hanya perang harga murah. bangun identitas merek dan sertifikasi halal/pirt sejak hari pertama. Langkah literasi ini merupakan wujud nyata pengamalan 5 Filosofi Gajah—Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan—untuk memastikan masyarakat memperoleh informasi yang akurat dan solutif.\n\nMelalui kanal Gerakan Ekonomi Muda Nusantara, warga dan generasi muda dapat mengakses pendampingan serta informasi lebih lanjut di @gajahmudanusantara • @psi_id.\n\n#WIRAUSAHA #GajahMudaNusantara #PartaiSuperTbk #PSI #EdukasiPublik",
+        "igCaption": "🔥 Produk Lokal Bagus Tapi Kalah Saing di Marketplace? Ubah Strateginya!\n\nJangan hanya perang harga murah. Bangun identitas merek dan sertifikasi halal/PIRT sejak hari pertama.\n\n🔎 Fakta & Penjelasan (EKOSISTEM DIGITAL UMKM):\nPendaftaran merek dagang melindungi produk UMKM dari pembajakan kompetitor. Kombinasikan storytelling produk lokal dengan live commerce untuk melipatgandakan konversi.\n\nDengan semangat 5 Filosofi Gajah (Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan), GMN × PSI menghadirkan informasi jernih dan berpihak pada kepentingan masyarakat.\n\n💬 Setuju atau punya strategi lain? Drop pendapatmu di komentar & tag rekanmu!\n\n📍 Yogyakarta, 6 Desember 2026\n📲 Follow untuk tips berikutnya: @gajahmudanusantara • @psi_id",
+        "tiktokScript": "[00:00 - 00:05 | HOOK SLIDE 1 - COVER TEKS]\nVO: \"Produk Lokal Bagus Tapi Kalah Saing di Marketplace? Ubah Strateginya!\"\nVisual: Teks besar berwibawa merah-hitam GMN × PSI.\n\n[00:05 - 00:25 | INTI MATERI SLIDE 2 - FOTO/VIDEO]\nVO: \"Jangan hanya perang harga murah. Bangun identitas merek dan sertifikasi halal/PIRT sejak hari pertama. Pendaftaran merek dagang melindungi produk UMKM dari pembajakan kompetitor. Kombinasikan storytelling produk lokal dengan live commerce untuk melipatgandakan konversi.\"\nVisual: Foto/video dokumentasi (EKOSISTEM DIGITAL UMKM) dengan running text di bagian bawah.\n\n[00:25 - 00:30 | CLOSING CTA]\nVO: \"Simpan video ini biar nggak lupa, dan follow @gajahmudanusantara • @psi_id untuk edukasi wirausaha berikutnya!\"",
+        "hashtags": "#GajahMudaNusantara #GMN #PartaiSuperTbk #PSI #UMKMNaikKelas #WirausahaMuda #BisnisPemula #EkonomiKreatif #TipsBisnis #FYP #EdukasiPublik"
       },
       {
-        id: 'PND-01',
-        category: 'PENDIDIKAN',
-        s1Kicker: 'BEASISWA & TALENTA • GMN',
-        s1Headline: 'Lolos Beasiswa Unggulan & LPDP Bukan Hanya Soal IPK Tinggi!',
-        s1Body: 'Esai kontribusi nyata untuk daerah dan rekam jejak kepemimpinan sosial sering jadi penentu kelulusan.',
-        s1Highlight: 'PILAR PENGETAHUAN • GMN',
-        s2Kicker: 'PANDUAN STUDI LANJUT',
-        s2Headline: 'Susun Peta Kontribusi Daerah & Kuasai Sertifikasi Bahasa Sejak Semester Awal',
-        s2Body: 'GMN membuka kelas mentoring penulisan esai beasiswa dan persiapan wawancara bagi mahasiswa daerah agar akses pendidikan tinggi semakin merata di seluruh Nusantara.',
-        s2Highlight: 'Akademi Gajah Muda Nusantara',
-        dateline: 'Makassar, 6 Desember 2026',
-        cta: '@gajahmudanusantara • @psi_id',
-        tone: 'edukatif'
+        "id": "PND-01",
+        "category": "PENDIDIKAN",
+        "s1Kicker": "BEASISWA & TALENTA • GMN",
+        "s1Headline": "Lolos Beasiswa Unggulan & LPDP Bukan Hanya Soal IPK Tinggi!",
+        "s1Body": "Esai kontribusi nyata untuk daerah dan rekam jejak kepemimpinan sosial sering jadi penentu kelulusan.",
+        "s1Highlight": "PILAR PENGETAHUAN • GMN",
+        "s2Kicker": "PANDUAN STUDI LANJUT",
+        "s2Headline": "Susun Peta Kontribusi Daerah & Kuasai Sertifikasi Bahasa Sejak Semester Awal",
+        "s2Body": "GMN membuka kelas mentoring penulisan esai beasiswa dan persiapan wawancara bagi mahasiswa daerah agar akses pendidikan tinggi semakin merata di seluruh Nusantara.",
+        "s2Highlight": "Akademi Gajah Muda Nusantara",
+        "dateline": "Makassar, 6 Desember 2026",
+        "cta": "@gajahmudanusantara • @psi_id",
+        "tone": "edukatif",
+        "newsCaption": "SUSUN PETA KONTRIBUSI DAERAH & KUASAI SERTIFIKASI BAHASA SEJAK SEMESTER AWAL\n\nMakassar, 6 Desember 2026 — GMN membuka kelas mentoring penulisan esai beasiswa dan persiapan wawancara bagi mahasiswa daerah agar akses pendidikan tinggi semakin merata di seluruh Nusantara.\n\nDalam kajian edukasi publik bertajuk \"Lolos Beasiswa Unggulan & LPDP Bukan Hanya Soal IPK Tinggi!\", Gajah Muda Nusantara (GMN) bersama Partai Super Tbk (PSI) menekankan bahwa esai kontribusi nyata untuk daerah dan rekam jejak kepemimpinan sosial sering jadi penentu kelulusan. Langkah literasi ini merupakan wujud nyata pengamalan 5 Filosofi Gajah—Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan—untuk memastikan masyarakat memperoleh informasi yang akurat dan solutif.\n\nMelalui kanal Akademi Gajah Muda Nusantara, warga dan generasi muda dapat mengakses pendampingan serta informasi lebih lanjut di @gajahmudanusantara • @psi_id.\n\n#PENDIDIKAN #GajahMudaNusantara #PartaiSuperTbk #PSI #EdukasiPublik",
+        "igCaption": "📌 Lolos Beasiswa Unggulan & LPDP Bukan Hanya Soal IPK Tinggi!\n\nEsai kontribusi nyata untuk daerah dan rekam jejak kepemimpinan sosial sering jadi penentu kelulusan.\n\n🔎 Fakta & Penjelasan (PANDUAN STUDI LANJUT):\nGMN membuka kelas mentoring penulisan esai beasiswa dan persiapan wawancara bagi mahasiswa daerah agar akses pendidikan tinggi semakin merata di seluruh Nusantara.\n\nDengan semangat 5 Filosofi Gajah (Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan), GMN × PSI menghadirkan informasi jernih dan berpihak pada kepentingan masyarakat.\n\n💬 Simpan postingan ini agar mudah dibaca ulang & bagikan ke temanmu supaya makin melek pendidikan!\n\n📍 Makassar, 6 Desember 2026\n📲 Ikuti terus: @gajahmudanusantara • @psi_id",
+        "tiktokScript": "[00:00 - 00:05 | HOOK SLIDE 1 - COVER TEKS]\nVO: \"Lolos Beasiswa Unggulan & LPDP Bukan Hanya Soal IPK Tinggi!\"\nVisual: Teks besar berwibawa merah-hitam GMN × PSI.\n\n[00:05 - 00:25 | INTI MATERI SLIDE 2 - FOTO/VIDEO]\nVO: \"Esai kontribusi nyata untuk daerah dan rekam jejak kepemimpinan sosial sering jadi penentu kelulusan. GMN membuka kelas mentoring penulisan esai beasiswa dan persiapan wawancara bagi mahasiswa daerah agar akses pendidikan tinggi semakin merata di seluruh Nusantara.\"\nVisual: Foto/video dokumentasi (PANDUAN STUDI LANJUT) dengan running text di bagian bawah.\n\n[00:25 - 00:30 | CLOSING CTA]\nVO: \"Simpan video ini biar nggak lupa, dan follow @gajahmudanusantara • @psi_id untuk edukasi pendidikan berikutnya!\"",
+        "hashtags": "#GajahMudaNusantara #GMN #PartaiSuperTbk #PSI #BeasiswaIndonesia #LiterasiDigital #MahasiswaIndonesia #GenerasiEmas #PendidikanNusantara #FYP #EdukasiPublik"
       },
       {
-        id: 'PND-02',
-        category: 'PENDIDIKAN',
-        s1Kicker: 'LITERASI AI & MASA DEPAN',
-        s1Headline: 'AI Tidak Menggantikan Manusia, Tapi Manusia yang Menguasai AI!',
-        s1Body: 'Kurikulum vokasi dan kampus wajib membekali generasi muda dengan kecakapan digital dan etika teknologi.',
-        s1Highlight: 'PILAR KEBIJAKSANAAN • PSI',
-        s2Kicker: 'TRANSFORMASI PENDIDIKAN',
-        s2Headline: 'Pelatihan Coding, Analisis Data & Etika AI Gratis untuk Pelajar Nusantara',
-        s2Body: 'Kolaborasi pemuda lintas daerah menghadirkan lokakarya kecerdasan buatan terapan untuk meningkatkan daya saing lulusan SMA/SMK dan perguruan tinggi di pasar kerja global.',
-        s2Highlight: 'Pusat Talenta Digital GMN',
-        dateline: 'Jakarta, 6 Desember 2026',
-        cta: '@gajahmudanusantara • @psi_id',
-        tone: 'jurnalistik'
+        "id": "PND-02",
+        "category": "PENDIDIKAN",
+        "s1Kicker": "LITERASI AI & MASA DEPAN",
+        "s1Headline": "AI Tidak Menggantikan Manusia, Tapi Manusia yang Menguasai AI!",
+        "s1Body": "Kurikulum vokasi dan kampus wajib membekali generasi muda dengan kecakapan digital dan etika teknologi.",
+        "s1Highlight": "PILAR KEBIJAKSANAAN • PSI",
+        "s2Kicker": "TRANSFORMASI PENDIDIKAN",
+        "s2Headline": "Pelatihan Coding, Analisis Data & Etika AI Gratis untuk Pelajar Nusantara",
+        "s2Body": "Kolaborasi pemuda lintas daerah menghadirkan lokakarya kecerdasan buatan terapan untuk meningkatkan daya saing lulusan SMA/SMK dan perguruan tinggi di pasar kerja global.",
+        "s2Highlight": "Pusat Talenta Digital GMN",
+        "dateline": "Jakarta, 6 Desember 2026",
+        "cta": "@gajahmudanusantara • @psi_id",
+        "tone": "jurnalistik",
+        "newsCaption": "PELATIHAN CODING, ANALISIS DATA & ETIKA AI GRATIS UNTUK PELAJAR NUSANTARA\n\nJakarta, 6 Desember 2026 — Kolaborasi pemuda lintas daerah menghadirkan lokakarya kecerdasan buatan terapan untuk meningkatkan daya saing lulusan SMA/SMK dan perguruan tinggi di pasar kerja global.\n\nDalam kajian edukasi publik bertajuk \"AI Tidak Menggantikan Manusia, Tapi Manusia yang Menguasai AI!\", Gajah Muda Nusantara (GMN) bersama Partai Super Tbk (PSI) menekankan bahwa kurikulum vokasi dan kampus wajib membekali generasi muda dengan kecakapan digital dan etika teknologi. Langkah literasi ini merupakan wujud nyata pengamalan 5 Filosofi Gajah—Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan—untuk memastikan masyarakat memperoleh informasi yang akurat dan solutif.\n\nMelalui kanal Pusat Talenta Digital GMN, warga dan generasi muda dapat mengakses pendampingan serta informasi lebih lanjut di @gajahmudanusantara • @psi_id.\n\n#PENDIDIKAN #GajahMudaNusantara #PartaiSuperTbk #PSI #EdukasiPublik",
+        "igCaption": "📰 AI Tidak Menggantikan Manusia, Tapi Manusia yang Menguasai AI!\n\nKurikulum vokasi dan kampus wajib membekali generasi muda dengan kecakapan digital dan etika teknologi.\n\n🔎 Fakta & Penjelasan (TRANSFORMASI PENDIDIKAN):\nKolaborasi pemuda lintas daerah menghadirkan lokakarya kecerdasan buatan terapan untuk meningkatkan daya saing lulusan SMA/SMK dan perguruan tinggi di pasar kerja global.\n\nDengan semangat 5 Filosofi Gajah (Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan), GMN × PSI menghadirkan informasi jernih dan berpihak pada kepentingan masyarakat.\n\n💬 Bagaimana pandanganmu mengenai tata kelola & transparansi ini? Diskusikan di kolom komentar!\n\n📍 Jakarta, 6 Desember 2026\n📲 Ikuti update resmi: @gajahmudanusantara • @psi_id",
+        "tiktokScript": "[00:00 - 00:05 | HOOK SLIDE 1 - COVER TEKS]\nVO: \"AI Tidak Menggantikan Manusia, Tapi Manusia yang Menguasai AI!\"\nVisual: Teks besar berwibawa merah-hitam GMN × PSI.\n\n[00:05 - 00:25 | INTI MATERI SLIDE 2 - FOTO/VIDEO]\nVO: \"Kurikulum vokasi dan kampus wajib membekali generasi muda dengan kecakapan digital dan etika teknologi. Kolaborasi pemuda lintas daerah menghadirkan lokakarya kecerdasan buatan terapan untuk meningkatkan daya saing lulusan SMA/SMK dan perguruan tinggi di pasar kerja global.\"\nVisual: Foto/video dokumentasi (TRANSFORMASI PENDIDIKAN) dengan running text di bagian bawah.\n\n[00:25 - 00:30 | CLOSING CTA]\nVO: \"Simpan video ini biar nggak lupa, dan follow @gajahmudanusantara • @psi_id untuk edukasi pendidikan berikutnya!\"",
+        "hashtags": "#GajahMudaNusantara #GMN #PartaiSuperTbk #PSI #BeasiswaIndonesia #LiterasiDigital #MahasiswaIndonesia #GenerasiEmas #PendidikanNusantara #FYP #EdukasiPublik"
+      },
+      {
+        "id": "HKM-03",
+        "category": "HUKUM",
+        "s1Kicker": "EDISI MELEK KONSTITUSI • DPD PSI KOTA BOGOR",
+        "s1Headline": "Bukan Cuma Tempat Sengketa Pemilu, Ini Peran Vital Mahkamah Konstitusi!",
+        "s1Body": "Lahir dari amanat Reformasi 1998, MK hadir sebagai The Guardian of Constitution untuk memastikan tidak ada undang-undang yang menindas hak konstitusional warga negara.",
+        "s1Highlight": "PILAR PENGETAHUAN • PSI",
+        "s2Kicker": "MENGENAL LEMBAGA NEGARA",
+        "s2Headline": "Penjaga Konstitusi & Pelindung Hak Asasi Warga Negara",
+        "s2Body": "Diatur dalam Pasal 24C UUD 1945 dan UU No. 24 Tahun 2003, MK adalah lembaga tinggi negara yang setara dengan Mahkamah Agung. Putusan MK bersifat final dan mengikat (final and binding), artinya langsung berlaku saat diucapkan tanpa ada upaya banding.",
+        "s2Highlight": "Posko Bantuan Hukum • @dpdpsikotabogor",
+        "dateline": "Kota Bogor, 8 Desember 2026",
+        "cta": "@dpdpsikotabogor • @psi_id",
+        "tone": "edukatif",
+        "newsCaption": "PENJAGA KONSTITUSI & PELINDUNG HAK ASASI WARGA NEGARA\n\nKota Bogor, 8 Desember 2026 — Diatur dalam Pasal 24C UUD 1945 dan UU No. 24 Tahun 2003, MK adalah lembaga tinggi negara yang setara dengan Mahkamah Agung. Putusan MK bersifat final dan mengikat (final and binding), artinya langsung berlaku saat diucapkan tanpa ada upaya banding.\n\nDalam kajian edukasi publik bertajuk \"Bukan Cuma Tempat Sengketa Pemilu, Ini Peran Vital Mahkamah Konstitusi!\", DPD PSI Kota Bogor bersama Gajah Muda Nusantara (GMN) menekankan bahwa lahir dari amanat reformasi 1998, mk hadir sebagai the guardian of constitution untuk memastikan tidak ada undang-undang yang menindas hak konstitusional warga negara. Langkah literasi ini merupakan wujud nyata pengamalan 5 Filosofi Gajah—Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan—untuk memastikan masyarakat memperoleh informasi yang akurat dan solutif.\n\nMelalui kanal Posko Bantuan Hukum • @dpdpsikotabogor, warga dan generasi muda dapat mengakses pendampingan serta informasi lebih lanjut di @dpdpsikotabogor • @psi_id.\n\n#HUKUM #GajahMudaNusantara #PartaiSuperTbk #PSI #KotaBogor #EdukasiPublik",
+        "igCaption": "📌 Bukan Cuma Tempat Sengketa Pemilu, Ini Peran Vital Mahkamah Konstitusi!\n\nLahir dari amanat Reformasi 1998, MK hadir sebagai The Guardian of Constitution untuk memastikan tidak ada undang-undang yang menindas hak konstitusional warga negara.\n\n🔎 Fakta & Penjelasan (MENGENAL LEMBAGA NEGARA):\nDiatur dalam Pasal 24C UUD 1945 dan UU No. 24 Tahun 2003, MK adalah lembaga tinggi negara yang setara dengan Mahkamah Agung. Putusan MK bersifat final dan mengikat (final and binding), artinya langsung berlaku saat diucapkan tanpa ada upaya banding.\n\nDengan semangat 5 Filosofi Gajah (Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan), DPD PSI Kota Bogor × GMN menghadirkan informasi jernih dan berpihak pada kepentingan masyarakat.\n\n💬 Simpan postingan ini agar mudah dibaca ulang & bagikan ke temanmu supaya makin melek hukum!\n\n📍 Kota Bogor, 8 Desember 2026\n📲 Ikuti terus: @dpdpsikotabogor • @psi_id",
+        "tiktokScript": "[00:00 - 00:05 | HOOK SLIDE 1 - COVER TEKS]\nVO: \"Bukan Cuma Tempat Sengketa Pemilu, Ini Peran Vital Mahkamah Konstitusi!\"\nVisual: Teks besar berwibawa merah-hitam DPD PSI Kota Bogor × GMN.\n\n[00:05 - 00:25 | INTI MATERI SLIDE 2 - FOTO/VIDEO]\nVO: \"Lahir dari amanat Reformasi 1998, MK hadir sebagai The Guardian of Constitution untuk memastikan tidak ada undang-undang yang menindas hak konstitusional warga negara. Diatur dalam Pasal 24C UUD 1945 dan UU No. 24 Tahun 2003, MK adalah lembaga tinggi negara yang setara dengan Mahkamah Agung. Putusan MK bersifat final dan mengikat (final and binding), artinya langsung berlaku saat diucapkan tanpa ada upaya banding.\"\nVisual: Foto/video dokumentasi (MENGENAL LEMBAGA NEGARA) dengan running text di bagian bawah.\n\n[00:25 - 00:30 | CLOSING CTA]\nVO: \"Simpan video ini biar nggak lupa, dan follow @dpdpsikotabogor • @psi_id untuk edukasi hukum berikutnya!\"",
+        "hashtags": "#GajahMudaNusantara #GMN #PartaiSuperTbk #PSI #DPDPSIKotaBogor #KotaBogor #WargaBogor #MelekHukum #MelekKonstitusi #EdukasiHukum #BantuanHukum #HukumIndonesia #FYP #EdukasiPublik"
+      },
+      {
+        "id": "HKM-04",
+        "category": "HUKUM",
+        "s1Kicker": "KAWAL INTEGRITAS HUKUM • DPD PSI KOTA BOGOR",
+        "s1Headline": "Siapa yang Memilih 9 Hakim Penjaga Konstitusi Indonesia?",
+        "s1Body": "Untuk menjaga independensi dan checks and balances, pemilihan hakim MK tidak dimonopoli oleh satu lembaga kekuasaan saja.",
+        "s1Highlight": "PILAR KEBIJAKSANAAN • PSI",
+        "s2Kicker": "SISTEM 3 PINTU PENGAJUAN",
+        "s2Headline": "3 Diajukan Presiden, 3 oleh DPR, dan 3 dari Mahkamah Agung",
+        "s2Body": "Sesuai Pasal 24C ayat (3) UUD 1945, sembilan Hakim Konstitusi ditetapkan oleh Presiden dengan komposisi 3 dari Presiden, 3 dari DPR, dan 3 dari MA. Calon hakim wajib negarawan yang menguasai konstitusi, berintegritas tinggi, dan tidak merangkap jabatan.",
+        "s2Highlight": "Klinik Hukum Warga • @dpdpsikotabogor",
+        "dateline": "Kota Bogor, 8 Desember 2026",
+        "cta": "@dpdpsikotabogor • @psi_id",
+        "tone": "jurnalistik",
+        "newsCaption": "3 DIAJUKAN PRESIDEN, 3 OLEH DPR, DAN 3 DARI MAHKAMAH AGUNG\n\nKota Bogor, 8 Desember 2026 — Sesuai Pasal 24C ayat (3) UUD 1945, sembilan Hakim Konstitusi ditetapkan oleh Presiden dengan komposisi 3 dari Presiden, 3 dari DPR, dan 3 dari MA. Calon hakim wajib negarawan yang menguasai konstitusi, berintegritas tinggi, dan tidak merangkap jabatan.\n\nDalam kajian edukasi publik bertajuk \"Siapa yang Memilih 9 Hakim Penjaga Konstitusi Indonesia?\", DPD PSI Kota Bogor bersama Gajah Muda Nusantara (GMN) menekankan bahwa untuk menjaga independensi dan checks and balances, pemilihan hakim mk tidak dimonopoli oleh satu lembaga kekuasaan saja. Langkah literasi ini merupakan wujud nyata pengamalan 5 Filosofi Gajah—Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan—untuk memastikan masyarakat memperoleh informasi yang akurat dan solutif.\n\nMelalui kanal Klinik Hukum Warga • @dpdpsikotabogor, warga dan generasi muda dapat mengakses pendampingan serta informasi lebih lanjut di @dpdpsikotabogor • @psi_id.\n\n#HUKUM #GajahMudaNusantara #PartaiSuperTbk #PSI #KotaBogor #EdukasiPublik",
+        "igCaption": "📰 Siapa yang Memilih 9 Hakim Penjaga Konstitusi Indonesia?\n\nUntuk menjaga independensi dan checks and balances, pemilihan hakim MK tidak dimonopoli oleh satu lembaga kekuasaan saja.\n\n🔎 Fakta & Penjelasan (SISTEM 3 PINTU PENGAJUAN):\nSesuai Pasal 24C ayat (3) UUD 1945, sembilan Hakim Konstitusi ditetapkan oleh Presiden dengan komposisi 3 dari Presiden, 3 dari DPR, dan 3 dari MA. Calon hakim wajib negarawan yang menguasai konstitusi, berintegritas tinggi, dan tidak merangkap jabatan.\n\nDengan semangat 5 Filosofi Gajah (Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan), DPD PSI Kota Bogor × GMN menghadirkan informasi jernih dan berpihak pada kepentingan masyarakat.\n\n💬 Bagaimana pandanganmu mengenai tata kelola & transparansi ini? Diskusikan di kolom komentar!\n\n📍 Kota Bogor, 8 Desember 2026\n📲 Ikuti update resmi: @dpdpsikotabogor • @psi_id",
+        "tiktokScript": "[00:00 - 00:05 | HOOK SLIDE 1 - COVER TEKS]\nVO: \"Siapa yang Memilih 9 Hakim Penjaga Konstitusi Indonesia?\"\nVisual: Teks besar berwibawa merah-hitam DPD PSI Kota Bogor × GMN.\n\n[00:05 - 00:25 | INTI MATERI SLIDE 2 - FOTO/VIDEO]\nVO: \"Untuk menjaga independensi dan checks and balances, pemilihan hakim MK tidak dimonopoli oleh satu lembaga kekuasaan saja. Sesuai Pasal 24C ayat (3) UUD 1945, sembilan Hakim Konstitusi ditetapkan oleh Presiden dengan komposisi 3 dari Presiden, 3 dari DPR, dan 3 dari MA. Calon hakim wajib negarawan yang menguasai konstitusi, berintegritas tinggi, dan tidak merangkap jabatan.\"\nVisual: Foto/video dokumentasi (SISTEM 3 PINTU PENGAJUAN) dengan running text di bagian bawah.\n\n[00:25 - 00:30 | CLOSING CTA]\nVO: \"Simpan video ini biar nggak lupa, dan follow @dpdpsikotabogor • @psi_id untuk edukasi hukum berikutnya!\"",
+        "hashtags": "#GajahMudaNusantara #GMN #PartaiSuperTbk #PSI #DPDPSIKotaBogor #KotaBogor #WargaBogor #MelekHukum #MelekKonstitusi #EdukasiHukum #BantuanHukum #HukumIndonesia #FYP #EdukasiPublik"
+      },
+      {
+        "id": "HKM-05",
+        "category": "HUKUM",
+        "s1Kicker": "EDISI MELEK HUKUM • DPD PSI KOTA BOGOR",
+        "s1Headline": "Punya 4 Wewenang & 1 Kewajiban, Ini Tugas Utama MK RI!",
+        "s1Body": "Banyak warga mengira MK mengadili kasus pidana atau perdata biasa. Padahal, kewenangan MK sangat spesifik menyangkut ketatanegaraan.",
+        "s1Highlight": "PILAR PENGETAHUAN • PSI",
+        "s2Kicker": "BEDAH PASAL 24C UUD 1945",
+        "s2Headline": "Uji Undang-Undang, Sengketa Lembaga, Pembubaran Parpol & Hasil Pemilu",
+        "s2Body": "MK berwenang mengadili pada tingkat pertama dan terakhir untuk: (1) Menguji UU terhadap UUD 1945, (2) Memutus sengketa kewenangan lembaga negara, (3) Memutus pembubaran partai politik, dan (4) Memutus perselisihan hasil pemilu (PHPU). Selain itu, MK wajib memutus pendapat DPR terkait dugaan pelanggaran oleh Presiden/Wapres (impeachment).",
+        "s2Highlight": "Ruang Edukasi Hukum • @dpdpsikotabogor",
+        "dateline": "Kota Bogor, 8 Desember 2026",
+        "cta": "@dpdpsikotabogor • @psi_id",
+        "tone": "edukatif",
+        "newsCaption": "UJI UNDANG-UNDANG, SENGKETA LEMBAGA, PEMBUBARAN PARPOL & HASIL PEMILU\n\nKota Bogor, 8 Desember 2026 — MK berwenang mengadili pada tingkat pertama dan terakhir untuk: (1) Menguji UU terhadap UUD 1945, (2) Memutus sengketa kewenangan lembaga negara, (3) Memutus pembubaran partai politik, dan (4) Memutus perselisihan hasil pemilu (PHPU). Selain itu, MK wajib memutus pendapat DPR terkait dugaan pelanggaran oleh Presiden/Wapres (impeachment).\n\nDalam kajian edukasi publik bertajuk \"Punya 4 Wewenang & 1 Kewajiban, Ini Tugas Utama MK RI!\", DPD PSI Kota Bogor bersama Gajah Muda Nusantara (GMN) menekankan bahwa banyak warga mengira mk mengadili kasus pidana atau perdata biasa. padahal, kewenangan mk sangat spesifik menyangkut ketatanegaraan. Langkah literasi ini merupakan wujud nyata pengamalan 5 Filosofi Gajah—Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan—untuk memastikan masyarakat memperoleh informasi yang akurat dan solutif.\n\nMelalui kanal Ruang Edukasi Hukum • @dpdpsikotabogor, warga dan generasi muda dapat mengakses pendampingan serta informasi lebih lanjut di @dpdpsikotabogor • @psi_id.\n\n#HUKUM #GajahMudaNusantara #PartaiSuperTbk #PSI #KotaBogor #EdukasiPublik",
+        "igCaption": "📌 Punya 4 Wewenang & 1 Kewajiban, Ini Tugas Utama MK RI!\n\nBanyak warga mengira MK mengadili kasus pidana atau perdata biasa. Padahal, kewenangan MK sangat spesifik menyangkut ketatanegaraan.\n\n🔎 Fakta & Penjelasan (BEDAH PASAL 24C UUD 1945):\nMK berwenang mengadili pada tingkat pertama dan terakhir untuk: (1) Menguji UU terhadap UUD 1945, (2) Memutus sengketa kewenangan lembaga negara, (3) Memutus pembubaran partai politik, dan (4) Memutus perselisihan hasil pemilu (PHPU). Selain itu, MK wajib memutus pendapat DPR terkait dugaan pelanggaran oleh Presiden/Wapres (impeachment).\n\nDengan semangat 5 Filosofi Gajah (Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan), DPD PSI Kota Bogor × GMN menghadirkan informasi jernih dan berpihak pada kepentingan masyarakat.\n\n💬 Simpan postingan ini agar mudah dibaca ulang & bagikan ke temanmu supaya makin melek hukum!\n\n📍 Kota Bogor, 8 Desember 2026\n📲 Ikuti terus: @dpdpsikotabogor • @psi_id",
+        "tiktokScript": "[00:00 - 00:05 | HOOK SLIDE 1 - COVER TEKS]\nVO: \"Punya 4 Wewenang & 1 Kewajiban, Ini Tugas Utama MK RI!\"\nVisual: Teks besar berwibawa merah-hitam DPD PSI Kota Bogor × GMN.\n\n[00:05 - 00:25 | INTI MATERI SLIDE 2 - FOTO/VIDEO]\nVO: \"Banyak warga mengira MK mengadili kasus pidana atau perdata biasa. Padahal, kewenangan MK sangat spesifik menyangkut ketatanegaraan. MK berwenang mengadili pada tingkat pertama dan terakhir untuk: (1) Menguji UU terhadap UUD 1945, (2) Memutus sengketa kewenangan lembaga negara, (3) Memutus pembubaran partai politik, dan (4) Memutus perselisihan hasil pemilu (PHPU). Selain itu, MK wajib memutus pendapat DPR terkait dugaan pelanggaran oleh Presiden/Wapres (impeachment).\"\nVisual: Foto/video dokumentasi (BEDAH PASAL 24C UUD 1945) dengan running text di bagian bawah.\n\n[00:25 - 00:30 | CLOSING CTA]\nVO: \"Simpan video ini biar nggak lupa, dan follow @dpdpsikotabogor • @psi_id untuk edukasi hukum berikutnya!\"",
+        "hashtags": "#GajahMudaNusantara #GMN #PartaiSuperTbk #PSI #DPDPSIKotaBogor #KotaBogor #WargaBogor #MelekHukum #MelekKonstitusi #EdukasiHukum #BantuanHukum #HukumIndonesia #FYP #EdukasiPublik"
+      },
+      {
+        "id": "HKM-06",
+        "category": "HUKUM",
+        "s1Kicker": "ADVOKASI WARGA • DPD PSI KOTA BOGOR",
+        "s1Headline": "Merasa Dirugikan oleh Sebuah Undang-Undang? Warga Biasa Bisa Gugat ke MK!",
+        "s1Body": "Kamu tidak harus jadi pengacara atau pejabat untuk mengajukan uji materi (judicial review) UU ke MK. Setiap warga negara punya hak konstitusional yang sama.",
+        "s1Highlight": "PILAR KESETIAAN • PSI",
+        "s2Kicker": "SYARAT LEGAL STANDING & BERKAS",
+        "s2Headline": "Buktikan Kerugian Konstitusional & Ajukan Gratis Tanpa Biaya Perkara",
+        "s2Body": "Berdasarkan Pasal 51 UU MK, pemohon (perorangan WNI, masyarakat adat, badan hukum, atau lembaga negara) wajib membuktikan adanya kerugian hak konstitusional akibat berlakunya suatu UU. Siapkan permohonan tertulis berbahasa Indonesia, bukti identitas, dan uraian pasal UUD 1945 yang dilanggar. Berperkara di MK 100% gratis!",
+        "s2Highlight": "Posko Bantuan Hukum • @dpdpsikotabogor",
+        "dateline": "Kota Bogor, 8 Desember 2026",
+        "cta": "@dpdpsikotabogor • @psi_id",
+        "tone": "tegas",
+        "newsCaption": "BUKTIKAN KERUGIAN KONSTITUSIONAL & AJUKAN GRATIS TANPA BIAYA PERKARA\n\nKota Bogor, 8 Desember 2026 — Berdasarkan Pasal 51 UU MK, pemohon (perorangan WNI, masyarakat adat, badan hukum, atau lembaga negara) wajib membuktikan adanya kerugian hak konstitusional akibat berlakunya suatu UU. Siapkan permohonan tertulis berbahasa Indonesia, bukti identitas, dan uraian pasal UUD 1945 yang dilanggar. Berperkara di MK 100% gratis!\n\nDalam kajian edukasi publik bertajuk \"Merasa Dirugikan oleh Sebuah Undang-Undang? Warga Biasa Bisa Gugat ke MK!\", DPD PSI Kota Bogor bersama Gajah Muda Nusantara (GMN) menekankan bahwa kamu tidak harus jadi pengacara atau pejabat untuk mengajukan uji materi (judicial review) uu ke mk. setiap warga negara punya hak konstitusional yang sama. Langkah literasi ini merupakan wujud nyata pengamalan 5 Filosofi Gajah—Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan—untuk memastikan masyarakat memperoleh informasi yang akurat dan solutif.\n\nMelalui kanal Posko Bantuan Hukum • @dpdpsikotabogor, warga dan generasi muda dapat mengakses pendampingan serta informasi lebih lanjut di @dpdpsikotabogor • @psi_id.\n\n#HUKUM #GajahMudaNusantara #PartaiSuperTbk #PSI #KotaBogor #EdukasiPublik",
+        "igCaption": "🚨 Merasa Dirugikan oleh Sebuah Undang-Undang? Warga Biasa Bisa Gugat ke MK!\n\nKamu tidak harus jadi pengacara atau pejabat untuk mengajukan uji materi (judicial review) UU ke MK. Setiap warga negara punya hak konstitusional yang sama.\n\n🔎 Fakta & Penjelasan (SYARAT LEGAL STANDING & BERKAS):\nBerdasarkan Pasal 51 UU MK, pemohon (perorangan WNI, masyarakat adat, badan hukum, atau lembaga negara) wajib membuktikan adanya kerugian hak konstitusional akibat berlakunya suatu UU. Siapkan permohonan tertulis berbahasa Indonesia, bukti identitas, dan uraian pasal UUD 1945 yang dilanggar. Berperkara di MK 100% gratis!\n\nDengan semangat 5 Filosofi Gajah (Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan), DPD PSI Kota Bogor × GMN menghadirkan informasi jernih dan berpihak pada kepentingan masyarakat.\n\n💬 Punya pengalaman serupa atau butuh pendampingan? Tulis di kolom komentar & bagikan ke warga sekitar!\n\n📍 Kota Bogor, 8 Desember 2026\n📲 Layanan & Informasi: @dpdpsikotabogor • @psi_id",
+        "tiktokScript": "[00:00 - 00:05 | HOOK SLIDE 1 - COVER TEKS]\nVO: \"Merasa Dirugikan oleh Sebuah Undang-Undang? Warga Biasa Bisa Gugat ke MK!\"\nVisual: Teks besar berwibawa merah-hitam DPD PSI Kota Bogor × GMN.\n\n[00:05 - 00:25 | INTI MATERI SLIDE 2 - FOTO/VIDEO]\nVO: \"Kamu tidak harus jadi pengacara atau pejabat untuk mengajukan uji materi (judicial review) UU ke MK. Setiap warga negara punya hak konstitusional yang sama. Berdasarkan Pasal 51 UU MK, pemohon (perorangan WNI, masyarakat adat, badan hukum, atau lembaga negara) wajib membuktikan adanya kerugian hak konstitusional akibat berlakunya suatu UU. Siapkan permohonan tertulis berbahasa Indonesia, bukti identitas, dan uraian pasal UUD 1945 yang dilanggar. Berperkara di MK 100% gratis!\"\nVisual: Foto/video dokumentasi (SYARAT LEGAL STANDING & BERKAS) dengan running text di bagian bawah.\n\n[00:25 - 00:30 | CLOSING CTA]\nVO: \"Simpan video ini biar nggak lupa, dan follow @dpdpsikotabogor • @psi_id untuk edukasi hukum berikutnya!\"",
+        "hashtags": "#GajahMudaNusantara #GMN #PartaiSuperTbk #PSI #DPDPSIKotaBogor #KotaBogor #WargaBogor #MelekHukum #MelekKonstitusi #EdukasiHukum #BantuanHukum #HukumIndonesia #FYP #EdukasiPublik"
+      },
+      {
+        "id": "HKM-07",
+        "category": "HUKUM",
+        "s1Kicker": "LITERASI HUKUM DIGITAL • DPD PSI KOTA BOGOR",
+        "s1Headline": "Dari Kota Bogor Tetap Bisa Gugat UU ke MK Secara Online!",
+        "s1Body": "Akses keadilan kini makin inklusif. Mahasiswa, pekerja, maupun komunitas di daerah bisa mengawal konstitusi langsung dari gawai.",
+        "s1Highlight": "PILAR PENGETAHUAN • PSI",
+        "s2Kicker": "ALUR SIDANG & E-FILING MK",
+        "s2Headline": "Daftar via Simpel MK, Sidang Daring & Sidang Terbuka untuk Umum",
+        "s2Body": "Permohonan dapat diajukan secara daring melalui aplikasi Simpel MK di situs resmi mkri.id. Tahapannya meliputi Pemeriksaan Pendahuluan (nasihat perbaikan permohonan dari hakim), Pemeriksaan Persidangan (mendengar keterangan DPR, Presiden, ahli, dan saksi), hingga Rapat Permusyawaratan Hakim (RPH) dan Sidang Pengucapan Putusan yang disiarkan langsung secara transparan.",
+        "s2Highlight": "Klinik Hukum Warga • @dpdpsikotabogor",
+        "dateline": "Kota Bogor, 8 Desember 2026",
+        "cta": "@dpdpsikotabogor • @psi_id",
+        "tone": "edukatif",
+        "newsCaption": "DAFTAR VIA SIMPEL MK, SIDANG DARING & SIDANG TERBUKA UNTUK UMUM\n\nKota Bogor, 8 Desember 2026 — Permohonan dapat diajukan secara daring melalui aplikasi Simpel MK di situs resmi mkri.id. Tahapannya meliputi Pemeriksaan Pendahuluan (nasihat perbaikan permohonan dari hakim), Pemeriksaan Persidangan (mendengar keterangan DPR, Presiden, ahli, dan saksi), hingga Rapat Permusyawaratan Hakim (RPH) dan Sidang Pengucapan Putusan yang disiarkan langsung secara transparan.\n\nDalam kajian edukasi publik bertajuk \"Dari Kota Bogor Tetap Bisa Gugat UU ke MK Secara Online!\", DPD PSI Kota Bogor bersama Gajah Muda Nusantara (GMN) menekankan bahwa akses keadilan kini makin inklusif. mahasiswa, pekerja, maupun komunitas di daerah bisa mengawal konstitusi langsung dari gawai. Langkah literasi ini merupakan wujud nyata pengamalan 5 Filosofi Gajah—Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan—untuk memastikan masyarakat memperoleh informasi yang akurat dan solutif.\n\nMelalui kanal Klinik Hukum Warga • @dpdpsikotabogor, warga dan generasi muda dapat mengakses pendampingan serta informasi lebih lanjut di @dpdpsikotabogor • @psi_id.\n\n#HUKUM #GajahMudaNusantara #PartaiSuperTbk #PSI #KotaBogor #EdukasiPublik",
+        "igCaption": "📌 Dari Kota Bogor Tetap Bisa Gugat UU ke MK Secara Online!\n\nAkses keadilan kini makin inklusif. Mahasiswa, pekerja, maupun komunitas di daerah bisa mengawal konstitusi langsung dari gawai.\n\n🔎 Fakta & Penjelasan (ALUR SIDANG & E-FILING MK):\nPermohonan dapat diajukan secara daring melalui aplikasi Simpel MK di situs resmi mkri.id. Tahapannya meliputi Pemeriksaan Pendahuluan (nasihat perbaikan permohonan dari hakim), Pemeriksaan Persidangan (mendengar keterangan DPR, Presiden, ahli, dan saksi), hingga Rapat Permusyawaratan Hakim (RPH) dan Sidang Pengucapan Putusan yang disiarkan langsung secara transparan.\n\nDengan semangat 5 Filosofi Gajah (Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan), DPD PSI Kota Bogor × GMN menghadirkan informasi jernih dan berpihak pada kepentingan masyarakat.\n\n💬 Simpan postingan ini agar mudah dibaca ulang & bagikan ke temanmu supaya makin melek hukum!\n\n📍 Kota Bogor, 8 Desember 2026\n📲 Ikuti terus: @dpdpsikotabogor • @psi_id",
+        "tiktokScript": "[00:00 - 00:05 | HOOK SLIDE 1 - COVER TEKS]\nVO: \"Dari Kota Bogor Tetap Bisa Gugat UU ke MK Secara Online!\"\nVisual: Teks besar berwibawa merah-hitam DPD PSI Kota Bogor × GMN.\n\n[00:05 - 00:25 | INTI MATERI SLIDE 2 - FOTO/VIDEO]\nVO: \"Akses keadilan kini makin inklusif. Mahasiswa, pekerja, maupun komunitas di daerah bisa mengawal konstitusi langsung dari gawai. Permohonan dapat diajukan secara daring melalui aplikasi Simpel MK di situs resmi mkri.id. Tahapannya meliputi Pemeriksaan Pendahuluan (nasihat perbaikan permohonan dari hakim), Pemeriksaan Persidangan (mendengar keterangan DPR, Presiden, ahli, dan saksi), hingga Rapat Permusyawaratan Hakim (RPH) dan Sidang Pengucapan Putusan yang disiarkan langsung secara transparan.\"\nVisual: Foto/video dokumentasi (ALUR SIDANG & E-FILING MK) dengan running text di bagian bawah.\n\n[00:25 - 00:30 | CLOSING CTA]\nVO: \"Simpan video ini biar nggak lupa, dan follow @dpdpsikotabogor • @psi_id untuk edukasi hukum berikutnya!\"",
+        "hashtags": "#GajahMudaNusantara #GMN #PartaiSuperTbk #PSI #DPDPSIKotaBogor #KotaBogor #WargaBogor #MelekHukum #MelekKonstitusi #EdukasiHukum #BantuanHukum #HukumIndonesia #FYP #EdukasiPublik"
       }
     ];
 
@@ -1196,6 +1325,7 @@
         isPlaying: false,
         waveformPeaks: []
       },
+      activeCustomCopy: null,
       bankItems: [],
       bankFilter: 'ALL'
     };
@@ -1208,11 +1338,14 @@
     // 4. STORAGE & BANK MATERI FUNCTIONS
     function loadBankFromStorage() {
       try {
-        const saved = localStorage.getItem('gmn_psi_bank_v3');
+        const saved = localStorage.getItem('gmn_psi_bank_v4');
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            state.bankItems = parsed;
+            const existingIds = new Set(parsed.map(it => it.id));
+            const missingDefaults = DEFAULT_BANK_ITEMS.filter(it => !existingIds.has(it.id));
+            state.bankItems = [...parsed, ...missingDefaults];
+            if (missingDefaults.length > 0) saveBankToStorage();
             return;
           }
         }
@@ -1224,7 +1357,7 @@
 
     function saveBankToStorage() {
       try {
-        localStorage.setItem('gmn_psi_bank_v3', JSON.stringify(state.bankItems));
+        localStorage.setItem('gmn_psi_bank_v4', JSON.stringify(state.bankItems));
       } catch (e) {
         console.warn('Gagal menyimpan bank materi:', e);
       }
@@ -1346,12 +1479,22 @@
       if (hiEl) hiEl.value = s.highlight || '';
     }
 
+    function applyQuickRubrik(rubrikText) {
+      state.slides[state.activeSlide].kicker = rubrikText;
+      const kInp = document.getElementById('slide-kicker');
+      if (kInp) kInp.value = rubrikText;
+      state.activeCustomCopy = null;
+      renderCanvas();
+      generateAllCopy();
+    }
+
     function updateCurrentSlideField() {
       const s = state.slides[state.activeSlide];
       s.kicker = document.getElementById('slide-kicker').value;
       s.headline = document.getElementById('slide-headline').value;
       s.body = document.getElementById('slide-body').value;
       s.highlight = document.getElementById('slide-highlight').value;
+      state.activeCustomCopy = null;
       renderCanvas();
       generateAllCopy();
     }
@@ -1360,6 +1503,7 @@
       state.category = document.getElementById('input-category').value;
       state.dateline = document.getElementById('input-dateline').value;
       state.cta = document.getElementById('input-cta').value;
+      state.activeCustomCopy = null;
       renderCanvas();
       generateAllCopy();
     }
@@ -1384,6 +1528,7 @@
     function applyPhilosophyPreset(key) {
       const p = PHILOSOPHY_PRESETS[key];
       if (!p) return;
+      state.activeCustomCopy = null;
       state.category = p.category;
       state.themeId = p.themeId;
       state.slides[0] = {
@@ -2253,11 +2398,19 @@
       applyTypo(hEl, state.typography.headline, baseH, theme.text);
       applyTypo(bEl, state.typography.body, baseB, theme.text);
 
+      // Pastikan badge rubrik rata tengah sempurna baik di GUI maupun hasil PNG html2canvas
+      kEl.style.display = 'inline-block';
+      kEl.style.padding = '5px 14px 6px 14px';
+      kEl.style.lineHeight = '1.3';
+      kEl.style.verticalAlign = 'middle';
+      kEl.style.borderWidth = '2px';
+      kEl.style.borderStyle = 'solid';
+      kEl.style.borderColor = theme.accent;
+      kEl.style.backgroundColor = theme.isDark ? 'rgba(0, 0, 0, 0.28)' : 'rgba(255, 255, 255, 0.82)';
+
       if (state.activeSlide === 1 && state.slide2Media.scrollMode === 'marquee') {
         bEl.classList.add('hidden');
         mBox.classList.remove('hidden');
-        mBox.style.fontFamily = state.typography.body.fontFamily;
-        mBox.style.color = state.typography.body.color || theme.text;
         updateSlide2MarqueeText();
       } else {
         bEl.classList.remove('hidden');
@@ -2265,7 +2418,19 @@
       }
 
       document.getElementById('canvas-accent-dot').style.backgroundColor = theme.accent;
-      document.getElementById('canvas-dateline-tag').textContent = state.dateline;
+      const datelineEl = document.getElementById('canvas-dateline-tag');
+      if (datelineEl) {
+        datelineEl.textContent = state.dateline;
+        // Sembunyikan total dateline lokasi/tanggal khusus pada mode Carousel (IG 4:5 & IG 1:1)
+        const isCarouselMode = state.aspectRatio === 'ig-portrait' || state.aspectRatio === 'ig-square';
+        if (isCarouselMode) {
+          datelineEl.classList.add('hidden');
+          datelineEl.style.display = 'none';
+        } else {
+          datelineEl.classList.remove('hidden');
+          datelineEl.style.display = 'inline-block';
+        }
+      }
 
       if (document.activeElement !== hiEl) hiEl.textContent = slideData.highlight;
       const hiCfg = state.typography.highlight || { fontFamily: "'Plus Jakarta Sans', sans-serif", bold: true, italic: false, sizePct: 100, color: '' };
@@ -2550,10 +2715,21 @@
         highlight: item.s2Highlight
       };
 
+      if (item.newsCaption || item.igCaption || item.tiktokScript || item.hashtags) {
+        state.activeCustomCopy = {
+          newsCaption: item.newsCaption || '',
+          igCaption: item.igCaption || '',
+          tiktokScript: item.tiktokScript || '',
+          hashtags: item.hashtags || ''
+        };
+      } else {
+        state.activeCustomCopy = null;
+      }
+
       syncEditorInputsFromState();
       renderCanvas(true);
       generateAllCopy();
-      if (notify) showToast(`Materi "${item.id}" diterapkan ke Slide 1, Slide 2 & Caption!`);
+      if (notify) showToast(`Materi "${item.id}" otomatis diterapkan ke Slide 1, Slide 2 & Copywriting!`);
     }
 
     function addNewItemToBank() {
@@ -2600,32 +2776,39 @@
         showToast('Library Excel sedang dimuat, coba sesaat lagi.');
         return;
       }
-      const rows = state.bankItems.map(it => ({
-        ID: it.id,
-        Kategori: it.category,
-        Slide1_Kicker: it.s1Kicker,
-        Slide1_Headline: it.s1Headline,
-        Slide1_Body: it.s1Body,
-        Slide1_Highlight: it.s1Highlight,
-        Slide2_Kicker: it.s2Kicker,
-        Slide2_Headline: it.s2Headline,
-        Slide2_Body: it.s2Body,
-        Slide2_Highlight: it.s2Highlight,
-        Lokasi_Tanggal: it.dateline,
-        CTA: it.cta,
-        Tone: it.tone
-      }));
+      const rows = state.bankItems.map(it => {
+        const built = buildAutoCopyForItem(it);
+        return {
+          ID: it.id,
+          Kategori: it.category,
+          Slide1_Kicker: it.s1Kicker,
+          Slide1_Headline: it.s1Headline,
+          Slide1_Body: it.s1Body,
+          Slide1_Highlight: it.s1Highlight,
+          Slide2_Kicker: it.s2Kicker,
+          Slide2_Headline: it.s2Headline,
+          Slide2_Body: it.s2Body,
+          Slide2_Highlight: it.s2Highlight,
+          Lokasi_Tanggal: it.dateline,
+          CTA: it.cta,
+          Tone: it.tone,
+          News_Caption: it.newsCaption || built.newsCaption,
+          IG_Caption: it.igCaption || built.igCaption,
+          TikTok_Script: it.tiktokScript || built.tiktokScript,
+          Hashtags: it.hashtags || built.hashtags
+        };
+      });
 
       const ws = XLSX.utils.json_to_sheet(rows);
       ws['!cols'] = [
-        { wch: 10 }, { wch: 14 }, { wch: 26 }, { wch: 42 }, { wch: 48 },
-        { wch: 24 }, { wch: 24 }, { wch: 42 }, { wch: 60 }, { wch: 26 },
-        { wch: 22 }, { wch: 28 }, { wch: 12 }
+        { wch: 10 }, { wch: 14 }, { wch: 30 }, { wch: 42 }, { wch: 48 },
+        { wch: 26 }, { wch: 26 }, { wch: 42 }, { wch: 60 }, { wch: 28 },
+        { wch: 24 }, { wch: 28 }, { wch: 12 }, { wch: 60 }, { wch: 60 }, { wch: 55 }, { wch: 40 }
       ];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Bank_Materi_GMN_PSI');
-      XLSX.writeFile(wb, 'Template_Bank_Materi_GMN_PSI.xlsx');
-      showToast('Template Excel (.xlsx) berhasil diunduh!');
+      XLSX.writeFile(wb, 'Template_Bank_Materi_Lengkap_Copywriting.xlsx');
+      showToast('Template Excel (.xlsx) lengkap dengan kolom Copywriting berhasil diunduh!');
     }
 
     function handleExcelImport(event) {
@@ -2641,8 +2824,13 @@
         try {
           const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: 'array' });
-          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-          const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+          let rawRows = [];
+          workbook.SheetNames.forEach(sheetName => {
+            const sheet = workbook.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+            rawRows = rawRows.concat(rows);
+          });
 
           if (!rawRows.length) {
             showToast('File Excel/CSV kosong.');
@@ -2658,14 +2846,22 @@
             return '';
           };
 
-          const imported = rawRows.map((row, idx) => {
+          const seenKeys = new Set();
+          const imported = [];
+
+          rawRows.forEach((row, idx) => {
             const cat = (getCol(row, ['Kategori', 'Category', 'Topik']) || 'HUKUM').toUpperCase();
             const s1H = getCol(row, ['Slide1_Headline', 'Judul_Slide1', 'Headline1', 'Judul']);
             const s2B = getCol(row, ['Slide2_Body', 'Isi_Slide2', 'Isi', 'Materi', 'Body']);
-            if (!s1H && !s2B) return null;
+            if (!s1H && !s2B) return;
 
-            return {
-              id: getCol(row, ['ID', 'Kode']) || `IMP-${String(idx + 1).padStart(3, '0')}`,
+            const itemId = getCol(row, ['ID', 'Kode']) || `IMP-${String(idx + 1).padStart(3, '0')}`;
+            const dedupKey = `${itemId}::${s1H}`;
+            if (seenKeys.has(dedupKey)) return;
+            seenKeys.add(dedupKey);
+
+            const itemObj = {
+              id: itemId,
               category: cat,
               s1Kicker: getCol(row, ['Slide1_Kicker', 'Rubrik1']) || `EDISI ${cat} • GMN`,
               s1Headline: s1H || s2B.slice(0, 60),
@@ -2677,20 +2873,35 @@
               s2Highlight: getCol(row, ['Slide2_Highlight', 'Sumber']) || 'Gajah Muda Nusantara × PSI',
               dateline: getCol(row, ['Lokasi_Tanggal', 'Dateline', 'Tanggal']) || state.dateline,
               cta: getCol(row, ['CTA', 'Akun']) || state.cta,
-              tone: getCol(row, ['Tone', 'Gaya']) || 'edukatif'
+              tone: (getCol(row, ['Tone', 'Gaya']) || 'edukatif').toLowerCase(),
+              newsCaption: getCol(row, ['News_Caption', 'Berita_Caption', 'Copywriting_Berita', 'Penjelasan_Berita']),
+              igCaption: getCol(row, ['IG_Caption', 'Caption_IG', 'Copywriting_IG', 'Penjelasan_Copywriting']),
+              tiktokScript: getCol(row, ['TikTok_Script', 'Script_TikTok', 'Narasi_TikTok']),
+              hashtags: getCol(row, ['Hashtags', 'Tagar', 'Hashtag'])
             };
-          }).filter(Boolean);
+
+            const autoBuilt = buildAutoCopyForItem(itemObj);
+            if (!itemObj.newsCaption) itemObj.newsCaption = autoBuilt.newsCaption;
+            if (!itemObj.igCaption) itemObj.igCaption = autoBuilt.igCaption;
+            if (!itemObj.tiktokScript) itemObj.tiktokScript = autoBuilt.tiktokScript;
+            if (!itemObj.hashtags) itemObj.hashtags = autoBuilt.hashtags;
+
+            imported.push(itemObj);
+          });
 
           if (!imported.length) {
             showToast('Format kolom tidak cocok. Gunakan Template Excel.');
             return;
           }
 
-          state.bankItems = [...imported, ...state.bankItems];
+          const importedIds = new Set(imported.map(x => x.id));
+          const remainingOld = state.bankItems.filter(old => !importedIds.has(old.id));
+          state.bankItems = [...imported, ...remainingOld];
           saveBankToStorage();
           renderContentBankList();
+
           applyBankItemToStudio(imported[0].id, false);
-          showToast(`Berhasil mengimpor ${imported.length} materi dari Excel/CSV!`);
+          showToast(`✅ ${imported.length} materi Excel dimuat & Copywriting otomatis diperbarui!`);
         } catch (err) {
           console.error(err);
           showToast('Gagal membaca file Excel/CSV.');
@@ -2702,16 +2913,88 @@
     }
 
     // 12. COPYWRITING & HASHTAG GENERATOR
+    function buildAutoCopyForItem(item) {
+      const cat = (item.category || 'HUKUM').toUpperCase();
+      const s1 = {
+        kicker: item.s1Kicker || '',
+        headline: item.s1Headline || '',
+        body: item.s1Body || '',
+        highlight: item.s1Highlight || ''
+      };
+      const s2 = {
+        kicker: item.s2Kicker || '',
+        headline: item.s2Headline || '',
+        body: item.s2Body || '',
+        highlight: item.s2Highlight || ''
+      };
+      const dateline = item.dateline || state.dateline;
+      const cta = item.cta || state.cta;
+      const tone = (item.tone || 'edukatif').toLowerCase();
+
+      const isBogor = (cta + ' ' + dateline + ' ' + s1.kicker).toLowerCase().includes('bogor');
+      const orgName = isBogor
+        ? 'DPD PSI Kota Bogor bersama Gajah Muda Nusantara (GMN)'
+        : 'Gajah Muda Nusantara (GMN) bersama Partai Super Tbk (PSI)';
+      const shortOrg = isBogor ? 'DPD PSI Kota Bogor × GMN' : 'GMN × PSI';
+
+      let leadHook = `📌 ${s1.headline}`;
+      let closingCta = `💬 Simpan postingan ini agar mudah dibaca ulang & bagikan ke temanmu supaya makin melek ${cat.toLowerCase()}!\n\n📍 ${dateline}\n📲 Ikuti terus: ${cta}`;
+
+      if (tone === 'tegas') {
+        leadHook = `🚨 ${s1.headline}`;
+        closingCta = `💬 Punya pengalaman serupa atau butuh pendampingan? Tulis di kolom komentar & bagikan ke warga sekitar!\n\n📍 ${dateline}\n📲 Layanan & Informasi: ${cta}`;
+      } else if (tone === 'jurnalistik') {
+        leadHook = `📰 ${s1.headline}`;
+        closingCta = `💬 Bagaimana pandanganmu mengenai tata kelola & transparansi ini? Diskusikan di kolom komentar!\n\n📍 ${dateline}\n📲 Ikuti update resmi: ${cta}`;
+      } else if (tone === 'viral') {
+        leadHook = `🔥 ${s1.headline}`;
+        closingCta = `💬 Setuju atau punya strategi lain? Drop pendapatmu di komentar & tag rekanmu!\n\n📍 ${dateline}\n📲 Follow untuk tips berikutnya: ${cta}`;
+      }
+
+      const newsCaption = `${s2.headline.toUpperCase()}\n\n${dateline} — ${s2.body}\n\nDalam kajian edukasi publik bertajuk "${s1.headline}", ${orgName} menekankan bahwa ${s1.body.charAt(0).toLowerCase() + s1.body.slice(1)} Langkah literasi ini merupakan wujud nyata pengamalan 5 Filosofi Gajah—Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan—untuk memastikan masyarakat memperoleh informasi yang akurat dan solutif.\n\nMelalui kanal ${s2.highlight}, warga dan generasi muda dapat mengakses pendampingan serta informasi lebih lanjut di ${cta}.\n\n#${cat} #GajahMudaNusantara #PartaiSuperTbk #PSI ${isBogor ? '#KotaBogor ' : ''}#EdukasiPublik`;
+
+      const igCaption = `${leadHook}\n\n${s1.body}\n\n🔎 Fakta & Penjelasan (${s2.kicker}):\n${s2.body}\n\nDengan semangat 5 Filosofi Gajah (Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan), ${shortOrg} menghadirkan informasi jernih dan berpihak pada kepentingan masyarakat.\n\n${closingCta}`;
+
+      const tiktokScript = `[00:00 - 00:05 | HOOK SLIDE 1 - COVER TEKS]\nVO: "${s1.headline}"\nVisual: Teks besar berwibawa merah-hitam ${shortOrg}.\n\n[00:05 - 00:25 | INTI MATERI SLIDE 2 - FOTO/VIDEO]\nVO: "${s1.body} ${s2.body}"\nVisual: Foto/video dokumentasi (${s2.kicker}) dengan running text di bagian bawah.\n\n[00:25 - 00:30 | CLOSING CTA]\nVO: "Simpan video ini biar nggak lupa, dan follow ${cta} untuk edukasi ${cat.toLowerCase()} berikutnya!"`;
+
+      const brandTags = isBogor
+        ? ['#DPDPSIKotaBogor', '#KotaBogor', '#GajahMudaNusantara', '#PartaiSuperTbk', '#PSI']
+        : ['#GajahMudaNusantara', '#GMN', '#PartaiSuperTbk', '#PSI', '#PolitikTerbuka'];
+      const nicheMap = {
+        HUKUM: ['#MelekHukum', '#MelekKonstitusi', '#EdukasiHukum', '#BantuanHukum', '#HukumIndonesia'],
+        WIRAUSAHA: ['#UMKMNaikKelas', '#WirausahaMuda', '#BisnisPemula', '#EkonomiKreatif', '#TipsBisnis'],
+        PENDIDIKAN: ['#BeasiswaIndonesia', '#LiterasiDigital', '#MahasiswaIndonesia', '#GenerasiEmas', '#PendidikanNusantara'],
+        KEBANGSAAN: ['#PemudaNusantara', '#IndonesiaMaju', '#5FilosofiGajah', '#KawalKebijakan', '#SuaraAnakMuda']
+      };
+      const fypTags = ['#FYP', '#ForYouPage', '#BeritaTerkini', '#InfoPenting', '#EdukasiTikTok', '#ReelsIndonesia'];
+      const nicheTags = nicheMap[cat] || nicheMap.HUKUM;
+      const hashtags = [...brandTags, ...nicheTags, ...fypTags].join(' ');
+
+      return { newsCaption, igCaption, tiktokScript, hashtags, brandTags, nicheTags, fypTags };
+    }
+
     function generateAllCopy() {
-      const s1 = state.slides[0];
-      const s2 = state.slides[1];
-      const cat = state.category;
+      const currentItem = {
+        category: state.category,
+        s1Kicker: state.slides[0].kicker,
+        s1Headline: state.slides[0].headline,
+        s1Body: state.slides[0].body,
+        s1Highlight: state.slides[0].highlight,
+        s2Kicker: state.slides[1].kicker,
+        s2Headline: state.slides[1].headline,
+        s2Body: state.slides[1].body,
+        s2Highlight: state.slides[1].highlight,
+        dateline: state.dateline,
+        cta: state.cta,
+        tone: state.tone
+      };
 
-      const newsText = `${s2.headline.toUpperCase()}\n\n${state.dateline} — ${s2.body}\n\nMenanggapi isu ${cat.toLowerCase()} tersebut, Gajah Muda Nusantara (GMN) bersama semangat Partai Super Tbk menegaskan pentingnya edukasi publik berbasis pengetahuan, kesetiaan pada konstitusi, serta keberpihakan nyata bagi generasi muda dan pelaku UMKM.\n\n"${s1.headline}" demikian sorotan utama dalam kajian literasi publik GMN pekan ini.\n\nInformasi lebih lanjut dan layanan advokasi masyarakat dapat diakses melalui kanal resmi ${state.cta}.\n\n#${cat} #GajahMudaNusantara #PartaiSuperTbk #PSI #MelekInformasi`;
+      const built = buildAutoCopyForItem(currentItem);
+      const custom = state.activeCustomCopy;
 
-      const igText = `🚨 ${s1.headline}\n\n${s1.body}\n\n📌 Poin Penting (${s2.kicker}):\n${s2.body}\n\nDengan menjunjung 5 Filosofi Gajah (Kekuatan, Kesetiaan, Kemakmuran, Pengetahuan, dan Kebijaksanaan), Gajah Muda Nusantara terus menghadirkan informasi jernih dan solutif bagi anak muda Indonesia.\n\n💬 Bagaimana pendapatmu soal ini? Tulis di kolom komentar & bagikan ke temanmu agar makin banyak yang tahu!\n\n📍 ${state.dateline}\n📲 Ikuti terus: ${state.cta}`;
-
-      const ttText = `[00:00 - 00:05 | HOOK SLIDE 1 - COVER TEKS]\nVO: "${s1.headline}"\nVisual: Teks besar berwibawa merah-hitam GMN × PSI.\n\n[00:05 - 00:25 | INTI BERITA SLIDE 2 - FOTO/VIDEO]\nVO: "${s1.body} ${s2.body}"\nVisual: Foto/video dokumentasi berita dengan running text di bagian bawah.\n\n[00:25 - 00:30 | CLOSING CTA]\nVO: "Simpan video ini biar nggak lupa, dan follow ${state.cta} untuk update ${cat.toLowerCase()} berikutnya!"`;
+      const newsText = (custom && custom.newsCaption) ? custom.newsCaption : built.newsCaption;
+      const igText = (custom && custom.igCaption) ? custom.igCaption : built.igCaption;
+      const ttText = (custom && custom.tiktokScript) ? custom.tiktokScript : built.tiktokScript;
 
       const newsEl = document.getElementById('news-caption-output');
       const igEl = document.getElementById('ig-caption-output');
@@ -2720,25 +3003,23 @@
       if (igEl) igEl.value = igText;
       if (ttEl) ttEl.value = ttText;
 
-      const brandTags = ['#GajahMudaNusantara', '#GMN', '#PartaiSuperTbk', '#PSI', '#PolitikTerbuka'];
-      const nicheMap = {
-        HUKUM: ['#MelekHukum', '#KUHPBaru', '#EdukasiHukum', '#BantuanHukum', '#HukumIndonesia'],
-        WIRAUSAHA: ['#UMKMNaikKelas', '#WirausahaMuda', '#BisnisPemula', '#EkonomiKreatif', '#TipsBisnis'],
-        PENDIDIKAN: ['#BeasiswaIndonesia', '#LiterasiDigital', '#MahasiswaIndonesia', '#GenerasiEmas', '#PendidikanNusantara'],
-        KEBANGSAAN: ['#PemudaNusantara', '#IndonesiaMaju', '#5FilosofiGajah', '#KawalKebijakan', '#SuaraAnakMuda']
-      };
-      const fypTags = ['#FYP', '#ForYouPage', '#BeritaTerkini', '#InfoPenting', '#EdukasiTikTok', '#ReelsIndonesia'];
-      const nicheTags = nicheMap[cat] || nicheMap.HUKUM;
-
       const renderTagPills = (id, arr) => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = arr.map(t => `<span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] text-gray-200">${t}</span>`).join('');
       };
-      renderTagPills('tags-brand', brandTags);
-      renderTagPills('tags-niche', nicheTags);
-      renderTagPills('tags-fyp', fypTags);
 
-      window._allHashtagsString = [...brandTags, ...nicheTags, ...fypTags].join(' ');
+      if (custom && custom.hashtags) {
+        const parsedTags = custom.hashtags.split(/\s+/).filter(Boolean);
+        renderTagPills('tags-brand', built.brandTags);
+        renderTagPills('tags-niche', parsedTags);
+        renderTagPills('tags-fyp', built.fypTags);
+        window._allHashtagsString = Array.from(new Set([...parsedTags, ...built.fypTags])).join(' ');
+      } else {
+        renderTagPills('tags-brand', built.brandTags);
+        renderTagPills('tags-niche', built.nicheTags);
+        renderTagPills('tags-fyp', built.fypTags);
+        window._allHashtagsString = built.hashtags;
+      }
     }
 
     function copyToClipboard(elementId, btn) {
@@ -2916,7 +3197,63 @@ Dateline: ${state.dateline}`;
       }
     }
 
-    // 14. ACCURATE PNG EXPORT (MATCHES MONITOR CAROUSEL)
+    // 14. ACCURATE PNG EXPORT (1080x1350 / 1080x1080 / 1080x1920 MATCHES MONITOR CAROUSEL)
+    function drawSlide2MediaToOffscreenCanvas(targetW, targetH) {
+      const off = document.createElement('canvas');
+      off.width = targetW;
+      off.height = targetH;
+      const ctx = off.getContext('2d');
+      const mediaH = Math.round(targetH * ((state.slide2Media.mediaHeightPct || 66) / 100));
+      const zoom = (state.slide2Media.zoom || 100) / 100;
+      const posStr = state.slide2Media.objectPosition || 'center center';
+      const posYRatio = posStr.includes('20%') ? 0.2 : (posStr.includes('80%') ? 0.8 : 0.5);
+
+      const drawMediaSource = (srcEl, srcW, srcH) => {
+        if (!srcEl || !srcW || !srcH) return false;
+        const imgAspect = srcW / srcH;
+        const boxAspect = targetW / Math.max(1, mediaH);
+        let drawW = targetW;
+        let drawH = mediaH;
+        if (imgAspect > boxAspect) {
+          drawH = mediaH * zoom;
+          drawW = drawH * imgAspect;
+        } else {
+          drawW = targetW * zoom;
+          drawH = drawW / imgAspect;
+        }
+        const dx = (targetW - drawW) / 2;
+        const dy = (mediaH - drawH) * posYRatio;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, targetW, mediaH);
+        ctx.clip();
+        ctx.drawImage(srcEl, dx, dy, drawW, drawH);
+        ctx.restore();
+        return true;
+      };
+
+      try {
+        if (state.slide2Media.type === 'video') {
+          const vid = document.getElementById('canvas-bg-video');
+          if (vid && vid.videoWidth > 0 && vid.videoHeight > 0 && vid.readyState >= 1) {
+            if (drawMediaSource(vid, vid.videoWidth, vid.videoHeight)) {
+              return off.toDataURL('image/png');
+            }
+          }
+        } else if (state.slide2Media.type === 'image') {
+          const img = document.getElementById('canvas-bg-image');
+          if (img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0) {
+            if (drawMediaSource(img, img.naturalWidth, img.naturalHeight)) {
+              return off.toDataURL('image/png');
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Fallback offscreen media capture:', err);
+      }
+      return null;
+    }
+
     async function captureDesignCanvasClean(slideIdx) {
       const prevSlide = state.activeSlide;
       const prevScrollMode = state.slide2Media.scrollMode;
@@ -2932,7 +3269,10 @@ Dateline: ${state.dateline}`;
         renderCanvas();
       }
 
-      // Normalize any contenteditable DOM artifacts (e.g. <br> or nested <div>) before capture
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (_) {}
+      }
+
       ['canvas-kicker', 'canvas-headline', 'canvas-body', 'canvas-highlight', 'canvas-cta', 'canvas-swipe-pill'].forEach(id => {
         const node = document.getElementById(id);
         if (node) {
@@ -2941,37 +3281,76 @@ Dateline: ${state.dateline}`;
         }
       });
 
-      await new Promise(r => setTimeout(r, 180));
-      const el = document.getElementById('design-canvas');
-      const rect = el.getBoundingClientRect();
-      const w = Math.max(200, Math.round(rect.width || el.offsetWidth || 335));
-      const h = Math.max(200, Math.round(rect.height || el.offsetHeight || 418));
+      const liveImg = document.getElementById('canvas-bg-image');
+      const liveVid = document.getElementById('canvas-bg-video');
+      if (slideIdx === 1 && state.slide2Media.type === 'video' && liveVid && liveVid.readyState < 2) {
+        await new Promise(resolve => {
+          const t = setTimeout(resolve, 700);
+          liveVid.addEventListener('loadeddata', () => { clearTimeout(t); resolve(); }, { once: true });
+        });
+      } else if (slideIdx === 1 && state.slide2Media.type === 'image' && liveImg && !liveImg.complete) {
+        await new Promise(resolve => {
+          const t = setTimeout(resolve, 700);
+          liveImg.addEventListener('load', () => { clearTimeout(t); resolve(); }, { once: true });
+        });
+      }
 
-      // Snapshot Slide 2 video frame if active so html2canvas renders it cleanly
-      let videoFrameDataUrl = '';
-      if (slideIdx === 1 && state.slide2Media.type === 'video') {
-        const vid = document.getElementById('canvas-bg-video');
-        if (vid && vid.videoWidth > 0 && vid.videoHeight > 0) {
-          try {
-            const vc = document.createElement('canvas');
-            vc.width = vid.videoWidth;
-            vc.height = vid.videoHeight;
-            vc.getContext('2d').drawImage(vid, 0, 0, vc.width, vc.height);
-            videoFrameDataUrl = vc.toDataURL('image/png');
-          } catch (_) {}
+      await new Promise(r => requestAnimationFrame(() => setTimeout(r, 140)));
+
+      const el = document.getElementById('design-canvas');
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      const exportScale = 1080 / Math.max(1, w);
+      const outW = 1080;
+      const outH = Math.round(h * exportScale);
+
+      const bakedMediaUrl = (slideIdx === 1 && state.slide2Media.type !== 'none' && state.slide2Media.url)
+        ? drawSlide2MediaToOffscreenCanvas(outW, outH)
+        : null;
+
+      // Preload bakedMediaUrl into live DOM <img> so html2canvas renders exact crop/zoom without object-fit distortion
+      let savedImgSrc = '';
+      let savedImgHidden = true;
+      let savedImgTransform = '';
+      let savedImgFit = '';
+      let savedVidHidden = true;
+      if (bakedMediaUrl && liveImg) {
+        savedImgSrc = liveImg.src;
+        savedImgHidden = liveImg.classList.contains('hidden');
+        savedImgTransform = liveImg.style.transform;
+        savedImgFit = liveImg.style.objectFit;
+        savedVidHidden = liveVid ? liveVid.classList.contains('hidden') : true;
+
+        liveImg.src = bakedMediaUrl;
+        liveImg.classList.remove('hidden');
+        liveImg.style.objectFit = 'fill';
+        liveImg.style.transform = 'none';
+        if (liveVid) liveVid.classList.add('hidden');
+
+        try {
+          if (liveImg.decode) await liveImg.decode();
+        } catch (_) {
+          await new Promise(r => setTimeout(r, 120));
         }
       }
 
-      const captured = await html2canvas(el, {
-        scale: 3,
+      const runCapture = (ignoreMedia) => html2canvas(el, {
+        scale: exportScale,
         useCORS: true,
         allowTaint: true,
         logging: false,
         backgroundColor: null,
         width: w,
         height: h,
+        scrollX: 0,
+        scrollY: 0,
         windowWidth: document.documentElement.clientWidth || 1280,
         windowHeight: document.documentElement.clientHeight || 800,
+        ignoreElements: (elem) => {
+          if (elem.id === 'canvas-bg-video') return true;
+          if (ignoreMedia && elem.id === 'canvas-bg-image') return true;
+          return false;
+        },
         onclone: (clonedDoc) => {
           const clonedCanvas = clonedDoc.getElementById('design-canvas');
           if (clonedCanvas) {
@@ -2988,16 +3367,43 @@ Dateline: ${state.dateline}`;
           clonedDoc.querySelectorAll('.draggable-logo-item').forEach(node => {
             node.style.outline = 'none';
           });
-          if (videoFrameDataUrl) {
-            const clonedVid = clonedDoc.getElementById('canvas-bg-video');
-            const clonedImg = clonedDoc.getElementById('canvas-bg-image');
-            if (clonedVid && clonedImg) {
-              clonedVid.classList.add('hidden');
-              clonedImg.src = videoFrameDataUrl;
-              clonedImg.classList.remove('hidden');
-              clonedImg.style.objectPosition = state.slide2Media.objectPosition;
-              clonedImg.style.transform = `scale(${state.slide2Media.zoom / 100})`;
+          clonedDoc.querySelectorAll('.backdrop-blur-sm, .backdrop-blur-md').forEach(node => {
+            node.style.backdropFilter = 'none';
+            node.style.webkitBackdropFilter = 'none';
+          });
+          const isCarouselMode = state.aspectRatio === 'ig-portrait' || state.aspectRatio === 'ig-square';
+          const clonedDateline = clonedDoc.getElementById('canvas-dateline-tag');
+          if (clonedDateline) {
+            if (isCarouselMode) {
+              clonedDateline.classList.add('hidden');
+              clonedDateline.style.display = 'none';
+            } else {
+              clonedDateline.classList.remove('hidden');
+              clonedDateline.style.display = 'inline-block';
             }
+          }
+          const clonedRubrik = clonedDoc.getElementById('canvas-kicker');
+          if (clonedRubrik) {
+            clonedRubrik.style.display = 'inline-block';
+            clonedRubrik.style.padding = '5px 14px 6px 14px';
+            clonedRubrik.style.whiteSpace = 'normal';
+            clonedRubrik.style.overflow = 'visible';
+            clonedRubrik.style.textOverflow = 'clip';
+            clonedRubrik.style.maxWidth = '100%';
+            clonedRubrik.style.lineHeight = '1.3';
+            clonedRubrik.style.verticalAlign = 'middle';
+          }
+          const clonedCounter = clonedDoc.getElementById('canvas-slide-counter');
+          if (clonedCounter && clonedCounter.style.display !== 'none') {
+            clonedCounter.style.display = 'inline-block';
+            clonedCounter.style.lineHeight = '1.25';
+            clonedCounter.style.padding = '4px 10px 5px 10px';
+          }
+          const clonedSwipe = clonedDoc.getElementById('canvas-swipe-pill');
+          if (clonedSwipe) {
+            clonedSwipe.style.display = 'inline-block';
+            clonedSwipe.style.lineHeight = '1.25';
+            clonedSwipe.style.padding = '4px 10px 5px 10px';
           }
           clonedDoc.querySelectorAll('.truncate').forEach(node => {
             node.classList.remove('truncate');
@@ -3010,397 +3416,280 @@ Dateline: ${state.dateline}`;
           clonedDoc.querySelectorAll('.editable-canvas-text').forEach(node => {
             node.style.outline = 'none';
             node.classList.remove('active-inline-target');
-            if (node.id !== 'canvas-swipe-pill') {
+            if (node.id !== 'canvas-swipe-pill' && node.id !== 'canvas-kicker') {
               node.style.backgroundColor = 'transparent';
             }
           });
           const footer = clonedDoc.getElementById('canvas-footer');
           if (footer) {
-            footer.style.flexShrink = '0';
-            footer.style.position = 'relative';
-            footer.style.zIndex = '10';
-          }
-          const footerRow = clonedDoc.querySelector('#canvas-footer > div');
-          if (footerRow) {
-            footerRow.style.display = 'flex';
-            footerRow.style.alignItems = 'center';
-            footerRow.style.justifyContent = 'space-between';
-            footerRow.style.gap = '8px';
-          }
-          const footerLeft = footerRow ? footerRow.firstElementChild : null;
-          if (footerLeft) {
-            footerLeft.style.flex = '1 1 auto';
-            footerLeft.style.minWidth = '0';
-          }
-          const swipePill = clonedDoc.getElementById('canvas-swipe-pill');
-          if (swipePill) {
-            swipePill.style.display = 'inline-flex';
-            swipePill.style.alignItems = 'center';
-            swipePill.style.justifyContent = 'center';
-            swipePill.style.whiteSpace = 'nowrap';
-            swipePill.style.flexShrink = '0';
-            swipePill.style.lineHeight = '1.2';
-            swipePill.style.height = 'auto';
-          }
-          const counterPill = clonedDoc.getElementById('canvas-slide-counter');
-          if (counterPill) {
-            counterPill.style.lineHeight = '1.2';
+            footer.style.paddingBottom = '16px';
           }
         }
       });
+
+      let captured;
+      try {
+        captured = await runCapture(false);
+      } catch (captureErr) {
+        console.warn('Retry capture tanpa elemen media langsung:', captureErr);
+        captured = await runCapture(true);
+      } finally {
+        if (bakedMediaUrl && liveImg) {
+          liveImg.src = savedImgSrc;
+          liveImg.style.transform = savedImgTransform;
+          liveImg.style.objectFit = savedImgFit;
+          if (savedImgHidden) liveImg.classList.add('hidden');
+          if (!savedVidHidden && liveVid) liveVid.classList.remove('hidden');
+        }
+      }
 
       state.slide2Media.scrollMode = prevScrollMode;
       selectActiveSlide(prevSlide);
       return captured;
     }
 
-    function triggerBlobDownload(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      link.style.display = 'none';
-      document.body.appendChild(link);
-      link.click();
-      setTimeout(() => {
-        if (link.parentNode) document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-      }, 5000);
+    async function downloadActiveSlidePNG() {
+      if (typeof html2canvas === 'undefined') {
+        showToast('Library render gambar belum siap.');
+        return;
+      }
+      try {
+        const activeIdx = state.activeSlide;
+        showToast(`Merender Slide ${activeIdx + 1} HD 1080px...`);
+        const canvasImg = await captureDesignCanvasClean(activeIdx);
+        const link = document.createElement('a');
+        link.download = `GMN-PSI-${state.category}-Slide-${activeIdx + 1}-${Date.now()}.png`;
+        link.href = canvasImg.toDataURL('image/png', 1.0);
+        link.click();
+        showToast(`Slide ${activeIdx + 1} PNG (1080px) berhasil diunduh!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal mengunduh PNG slide. Coba ulangi.');
+      }
     }
 
     async function downloadBothSlidesPNG() {
       if (typeof html2canvas === 'undefined') {
-        showToast('Library renderer PNG belum siap, coba sesaat lagi.');
+        showToast('Library render gambar belum siap.');
         return;
       }
-      showToast('Menyiapkan unduhan 2 gambar PNG presisi...');
       try {
-        for (let idx = 0; idx < 2; idx++) {
-          const canvasImg = await captureDesignCanvasClean(idx);
-          const blob = await new Promise(resolve => canvasImg.toBlob(resolve, 'image/png'));
-          if (blob) {
-            triggerBlobDownload(blob, `Carousel_Slide_${idx + 1}_${Date.now()}.png`);
-          } else {
-            const link = document.createElement('a');
-            link.download = `Carousel_Slide_${idx + 1}_${Date.now()}.png`;
-            link.href = canvasImg.toDataURL('image/png');
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-          }
-          await new Promise(r => setTimeout(r, 550));
+        showToast('Merender Slide 1 & Slide 2 HD 1080px identik monitor...');
+        for (let i = 0; i < 2; i++) {
+          const canvasImg = await captureDesignCanvasClean(i);
+          const link = document.createElement('a');
+          link.download = `GMN-PSI-${state.category}-Slide-${i + 1}-${Date.now()}.png`;
+          link.href = canvasImg.toDataURL('image/png', 1.0);
+          link.click();
+          await new Promise(r => setTimeout(r, 320));
         }
-        showToast('2 Gambar PNG Slide 1 & Slide 2 berhasil diunduh!');
+        showToast('Slide 1 & Slide 2 HD PNG (1080px) berhasil diunduh!');
       } catch (err) {
-        console.error('Gagal download PNG:', err);
-        showToast('Gagal mengunduh PNG. Pastikan gambar eksternal tidak terblokir CORS.');
+        console.error(err);
+        showToast('Gagal mengunduh paket PNG.');
       }
     }
 
-    // 15. MP4 VIDEO EXPORT WITH SYNCHRONIZED AUDIO & SLIDER
+    // 15. VIDEO MP4/WEBM EXPORTER WITH 60S MUSIC & SLIDE 2 VIDEO/MARQUEE
     async function exportCarouselVideo() {
       const btn = document.getElementById('btn-export-video');
-      const btnLbl = document.getElementById('btn-export-video-label');
       const statusBox = document.getElementById('video-render-status');
       const stepText = document.getElementById('render-step-text');
       const pctText = document.getElementById('render-percent-text');
       const fillBar = document.getElementById('render-progress-fill');
 
-      if (btn) btn.disabled = true;
-      if (btnLbl) btnLbl.textContent = 'Merender MP4...';
-      if (statusBox) statusBox.classList.remove('hidden');
+      if (typeof MediaRecorder === 'undefined') {
+        showToast('Browser Anda tidak mendukung perekaman video otomatis.');
+        return;
+      }
 
-      const updateProgress = (pct, msg) => {
-        if (pctText) pctText.textContent = `${Math.round(pct)}%`;
-        if (fillBar) fillBar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
-        if (stepText && msg) stepText.textContent = msg;
-      };
+      stopAudioPreview();
+      btn.disabled = true;
+      statusBox.classList.remove('hidden');
+      stepText.textContent = 'Menyiapkan frame Slide 1 & Slide 2...';
+      pctText.textContent = '5%';
+      fillBar.style.width = '5%';
 
       try {
-        updateProgress(10, 'Menyiapkan frame Slide 1 & Slide 2...');
-        const frame1Canvas = await captureDesignCanvasClean(0);
-        updateProgress(30, 'Menangkap visual Slide 2...');
-        const frame2Canvas = await captureDesignCanvasClean(1);
+        const s1Canvas = await captureDesignCanvasClean(0);
+        const s2StaticCanvas = await captureDesignCanvasClean(1);
 
-        const outW = frame1Canvas.width % 2 === 0 ? frame1Canvas.width : frame1Canvas.width + 1;
-        const outH = frame1Canvas.height % 2 === 0 ? frame1Canvas.height : frame1Canvas.height + 1;
+        const outW = 1080;
+        const outH = state.aspectRatio === 'ig-square' ? 1080 : (state.aspectRatio === 'tiktok' ? 1920 : 1350);
 
-        const renderCanvasEl = document.createElement('canvas');
-        renderCanvasEl.width = outW;
-        renderCanvasEl.height = outH;
-        const ctx = renderCanvasEl.getContext('2d');
+        const recCanvas = document.createElement('canvas');
+        recCanvas.width = outW;
+        recCanvas.height = outH;
+        const ctx = recCanvas.getContext('2d');
 
-        const totalSec = Math.min(30, Math.max(6, state.audio.durationSec || 12));
-        const switchSec = Math.min(totalSec - 2, Math.max(2, state.audio.switchSec || 4));
-        const fps = 30;
-        const stream = renderCanvasEl.captureStream(fps);
+        const s2VidEl = document.getElementById('canvas-bg-video');
+        const hasLiveVideoS2 = (state.slide2Media.type === 'video' && s2VidEl && s2VidEl.src);
+        if (hasLiveVideoS2) {
+          s2VidEl.currentTime = 0;
+          await s2VidEl.play().catch(() => {});
+        }
 
+        const totalSec = state.audio.url ? Math.min(60, Math.max(6, state.audio.durationSec)) : 10;
+        const switchSec = Math.min(totalSec - 2, state.audio.switchSec || 4);
+
+        const stream = recCanvas.captureStream(30);
         let audioCtx = null;
-        let audioSource = null;
+        let audioSourceNode = null;
         const bgAudio = document.getElementById('bg-audio-element');
+
         if (state.audio.url && bgAudio) {
           try {
             audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (!bgAudio._mediaSourceNode) {
+              bgAudio._mediaSourceNode = audioCtx.createMediaElementSource(bgAudio);
+            }
+            audioSourceNode = bgAudio._mediaSourceNode;
             const dest = audioCtx.createMediaStreamDestination();
-            const resp = await fetch(state.audio.url);
-            const buf = await resp.arrayBuffer();
-            const decoded = await audioCtx.decodeAudioData(buf);
-            audioSource = audioCtx.createBufferSource();
-            audioSource.buffer = decoded;
-            audioSource.connect(dest);
-            dest.stream.getAudioTracks().forEach(track => stream.addTrack(track));
-            audioSource.start(0, state.audio.startSec || 0, totalSec);
+            audioSourceNode.connect(dest);
+            audioSourceNode.connect(audioCtx.destination);
+            dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+            bgAudio.currentTime = state.audio.startSec;
+            await bgAudio.play();
           } catch (audioErr) {
-            console.warn('Audio track tidak dapat digabung otomatis:', audioErr);
+            console.warn('Audio stream fallback:', audioErr);
           }
         }
 
-        const mimeCandidates = [
-          'video/mp4;codecs=avc1,mp4a.40.2',
-          'video/mp4',
-          'video/webm;codecs=vp9,opus',
-          'video/webm'
-        ];
+        const mimeCandidates = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
         const chosenMime = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
+        const recorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime, videoBitsPerSecond: 4500000 }) : new MediaRecorder(stream);
+
         const chunks = [];
-        const recorder = chosenMime
-          ? new MediaRecorder(stream, { mimeType: chosenMime, videoBitsPerSecond: 4500000 })
-          : new MediaRecorder(stream);
+        recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
 
-        recorder.ondataavailable = e => {
-          if (e.data && e.data.size > 0) chunks.push(e.data);
+        recorder.onstop = () => {
+          if (bgAudio) bgAudio.pause();
+          const isMp4 = (recorder.mimeType || '').includes('mp4');
+          const ext = isMp4 ? 'mp4' : 'webm';
+          const blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `GMN-PSI-Carousel-${state.category}-${Date.now()}.${ext}`;
+          a.click();
+
+          btn.disabled = false;
+          statusBox.classList.add('hidden');
+          showToast(`Video 2-Slide (${ext.toUpperCase()}) berhasil diunduh!`);
         };
-
-        const recordingDone = new Promise(resolve => {
-          recorder.onstop = () => resolve();
-        });
 
         recorder.start(250);
         const startTime = performance.now();
-        const s2BodyText = `📰 ${state.slides[1].body || ''}   •   GMN × PSI   •   `;
 
-        await new Promise(resolveLoop => {
-          const drawTick = () => {
-            const elapsed = (performance.now() - startTime) / 1000;
-            if (elapsed >= totalSec) {
-              resolveLoop();
-              return;
+        function drawFrameLoop(now) {
+          const elapsed = (now - startTime) / 1000;
+          const pct = Math.min(100, Math.round((elapsed / totalSec) * 100));
+          stepText.textContent = elapsed < switchSec
+            ? `Merekam Slide 1 (Cover) • ${elapsed.toFixed(1)}d / ${totalSec}d`
+            : `Merekam Slide 2 (Berita) • ${elapsed.toFixed(1)}d / ${totalSec}d`;
+          pctText.textContent = `${pct}%`;
+          fillBar.style.width = `${pct}%`;
+
+          ctx.clearRect(0, 0, outW, outH);
+
+          if (elapsed < switchSec) {
+            ctx.drawImage(s1Canvas, 0, 0, outW, outH);
+          } else {
+            const transDur = 0.45;
+            const sinceSwitch = elapsed - switchSec;
+            const slideProgress = Math.min(1, sinceSwitch / transDur);
+            const easeOut = 1 - Math.pow(1 - slideProgress, 3);
+            const dirSign = state.slide2Media.sliderDir === 'ltr' ? -1 : 1;
+
+            if (slideProgress < 1) {
+              ctx.drawImage(s1Canvas, -dirSign * easeOut * outW, 0, outW, outH);
+              ctx.save();
+              ctx.translate(dirSign * (1 - easeOut) * outW, 0);
             }
 
-            const pct = 30 + (elapsed / totalSec) * 65;
-            updateProgress(pct, `Merekam video (${elapsed.toFixed(1)}d / ${totalSec}d)...`);
-
-            ctx.clearRect(0, 0, outW, outH);
-            if (elapsed < switchSec - 0.45) {
-              ctx.drawImage(frame1Canvas, 0, 0, outW, outH);
-            } else if (elapsed < switchSec) {
-              const t = (elapsed - (switchSec - 0.45)) / 0.45;
-              const ease = 1 - Math.pow(1 - t, 3);
-              const dir = state.slide2Media.sliderDir === 'ltr' ? 1 : -1;
-              ctx.drawImage(frame1Canvas, dir * ease * outW, 0, outW, outH);
-              ctx.drawImage(frame2Canvas, -dir * (1 - ease) * outW, 0, outW, outH);
+            if (hasLiveVideoS2 && s2VidEl.readyState >= 2) {
+              const mediaH = Math.round(outH * (state.slide2Media.mediaHeightPct / 100));
+              ctx.fillStyle = '#09090b';
+              ctx.fillRect(0, 0, outW, mediaH);
+              ctx.drawImage(s2VidEl, 0, 0, outW, mediaH);
+              const lowerH = outH - mediaH + 40;
+              ctx.drawImage(s2StaticCanvas, 0, mediaH - 40, outW, lowerH, 0, mediaH - 40, outW, lowerH);
             } else {
-              ctx.drawImage(frame2Canvas, 0, 0, outW, outH);
-              if (state.slide2Media.scrollMode === 'marquee') {
-                const barH = Math.round(outH * 0.055);
-                const barY = outH - Math.round(outH * 0.145);
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
-                ctx.fillRect(Math.round(outW * 0.045), barY, Math.round(outW * 0.91), barH);
-                ctx.save();
-                ctx.beginPath();
-                ctx.rect(Math.round(outW * 0.055), barY, Math.round(outW * 0.89), barH);
-                ctx.clip();
-                ctx.fillStyle = '#ffffff';
-                ctx.font = `700 ${Math.max(18, Math.round(outW * 0.032))}px "Plus Jakarta Sans", sans-serif`;
-                const speed = (state.slide2Media.sliderSpeed || 1.0) * 140;
-                const textW = ctx.measureText(s2BodyText).width || 600;
-                const s2Elapsed = elapsed - switchSec;
-                const offset = (s2Elapsed * speed) % textW;
-                const startX = state.slide2Media.sliderDir === 'ltr' ? (-textW + offset) : -offset;
-                ctx.fillText(s2BodyText + s2BodyText, Math.round(outW * 0.06) + startX, barY + Math.round(barH * 0.68));
-                ctx.restore();
-              }
+              ctx.drawImage(s2StaticCanvas, 0, 0, outW, outH);
             }
 
-            requestAnimationFrame(drawTick);
-          };
-          drawTick();
-        });
+            if (state.slide2Media.scrollMode === 'marquee') {
+              const tickerText = `📰 ${state.slides[1].body || ''}   •   GMN × PSI   •   `;
+              const speedMult = state.slide2Media.sliderSpeed || 1.0;
+              const tickerY = outH - 155;
+              ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
+              ctx.fillRect(42, tickerY - 34, outW - 84, 48);
+              ctx.save();
+              ctx.beginPath();
+              ctx.rect(48, tickerY - 34, outW - 96, 48);
+              ctx.clip();
+              ctx.fillStyle = '#fbbf24';
+              ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
+              const textW = Math.max(400, ctx.measureText(tickerText).width);
+              const shiftPx = (elapsed * 130 * speedMult) % textW;
+              const offsetX = state.slide2Media.sliderDir === 'ltr'
+                ? (-textW + shiftPx)
+                : -shiftPx;
+              ctx.fillText(tickerText, 54 + offsetX, tickerY);
+              ctx.fillText(tickerText, 54 + offsetX + textW, tickerY);
+              ctx.restore();
+            }
 
-        recorder.stop();
-        await recordingDone;
-        if (audioSource) { try { audioSource.stop(); } catch (_) {} }
-        if (audioCtx) { try { await audioCtx.close(); } catch (_) {} }
+            if (slideProgress < 1) {
+              ctx.restore();
+            }
+          }
 
-        updateProgress(98, 'Menyimpan file video MP4...');
-        const finalBlob = new Blob(chunks, { type: chosenMime.includes('mp4') ? 'video/mp4' : 'video/webm' });
-        triggerBlobDownload(finalBlob, `Carousel_Video_${Date.now()}.mp4`);
-        updateProgress(100, 'Video MP4 berhasil diunduh!');
-        showToast('Render Video MP4 + Musik selesai diunduh!');
+          if (elapsed < totalSec) {
+            requestAnimationFrame(drawFrameLoop);
+          } else {
+            recorder.stop();
+          }
+        }
+
+        requestAnimationFrame(drawFrameLoop);
       } catch (err) {
-        console.error('Render MP4 error:', err);
-        showToast('Gagal merender video. Coba gunakan browser Chrome/Edge terbaru.');
-      } finally {
-        if (btn) btn.disabled = false;
-        if (btnLbl) btnLbl.textContent = 'Render MP4 + Musik';
-        setTimeout(() => {
-          if (statusBox) statusBox.classList.add('hidden');
-        }, 3000);
+        console.error(err);
+        btn.disabled = false;
+        statusBox.classList.add('hidden');
+        showToast('Terjadi kendala saat merender video.');
       }
     }
 
+    // 16. SAVE PROJECT AS SELF-CONTAINED HTML FILE
     function saveProjectAsHTML() {
       try {
-        if (document.activeElement && typeof document.activeElement.blur === 'function') {
-          document.activeElement.blur();
-        }
-        document.querySelectorAll('.active-inline-target').forEach(node => node.classList.remove('active-inline-target'));
-
-        // Sinkronkan seluruh teks editan monitor ke state sebelum serialisasi
-        const activeSlideObj = state.slides[state.activeSlide] || state.slides[0];
-        const kEl = document.getElementById('canvas-kicker');
-        const hEl = document.getElementById('canvas-headline');
-        const bEl = document.getElementById('canvas-body');
-        const hiEl = document.getElementById('canvas-highlight');
-        const ctaEl = document.getElementById('canvas-cta');
-        const swEl = document.getElementById('canvas-swipe-pill');
-
-        if (activeSlideObj) {
-          if (kEl) activeSlideObj.kicker = kEl.textContent.replace(/\n+/g, ' ').trim();
-          if (hEl) activeSlideObj.headline = hEl.textContent.replace(/\n+/g, ' ').trim();
-          if (bEl && !bEl.classList.contains('hidden')) activeSlideObj.body = bEl.textContent.replace(/\n+/g, ' ').trim();
-          if (hiEl) activeSlideObj.highlight = hiEl.textContent.replace(/\n+/g, ' ').trim();
-          if (swEl) activeSlideObj.swipeLabel = swEl.textContent.replace(/\n+/g, ' ').trim();
-        }
-        if (ctaEl) state.cta = ctaEl.textContent.replace(/\n+/g, ' ').trim();
-
-        const safeStatePayload = {
-          activeSlide: state.activeSlide,
-          aspectRatio: state.aspectRatio,
-          layoutStyle: state.layoutStyle,
-          themeId: state.themeId,
-          category: state.category,
-          dateline: state.dateline,
-          cta: state.cta,
-          tone: state.tone,
-          showCounter: state.showCounter,
-          logos: (state.logos || []).map(l => ({
-            id: l.id,
-            name: l.name,
-            rawUrl: typeof l.rawUrl === 'string' && l.rawUrl.startsWith('data:') ? l.rawUrl : '',
-            url: typeof l.url === 'string' && l.url.startsWith('data:') ? l.url : '',
-            transparent: Boolean(l.transparent),
-            x: l.x,
-            y: l.y,
-            scalePct: l.scalePct
-          })).filter(l => l.url),
-          activeLogoId: state.activeLogoId,
-          logoLocked: state.logoLocked,
-          slides: state.slides,
-          slide2Media: {
-            type: state.slide2Media.type === 'image' ? 'image' : 'none',
-            url: state.slide2Media.type === 'image' && typeof state.slide2Media.url === 'string' && state.slide2Media.url.startsWith('data:') ? state.slide2Media.url : '',
-            mediaHeightPct: state.slide2Media.mediaHeightPct,
-            overlayOpacity: state.slide2Media.overlayOpacity,
-            zoom: state.slide2Media.zoom,
-            objectPosition: state.slide2Media.objectPosition,
-            overlayMode: state.slide2Media.overlayMode,
-            scrollMode: state.slide2Media.scrollMode,
-            sliderDir: state.slide2Media.sliderDir,
-            sliderSpeed: state.slide2Media.sliderSpeed
-          },
-          typography: state.typography,
-          bankItems: state.bankItems
-        };
-
-        const serializedState = JSON.stringify(safeStatePayload).replace(/<\/script/gi, '<\\/script');
-
-        // Gunakan DOM cloneNode agar struktur HTML/div tidak pernah rusak oleh regex
-        const docClone = document.documentElement.cloneNode(true);
-        docClone.querySelectorAll('script[data-saved-studio-state="true"]').forEach(el => el.remove());
-
-        const cloneBgImg = docClone.querySelector('#canvas-bg-image');
-        if (cloneBgImg) cloneBgImg.setAttribute('src', '');
-        const cloneBgVid = docClone.querySelector('#canvas-bg-video');
-        if (cloneBgVid) cloneBgVid.setAttribute('src', '');
-        const cloneAudio = docClone.querySelector('#bg-audio-element');
-        if (cloneAudio) cloneAudio.setAttribute('src', '');
-        const cloneLogosLayer = docClone.querySelector('#canvas-logos-layer');
-        if (cloneLogosLayer) cloneLogosLayer.innerHTML = '';
-        const cloneLogosList = docClone.querySelector('#uploaded-logos-list');
-        if (cloneLogosList) cloneLogosList.innerHTML = '';
-        const cloneToast = docClone.querySelector('#toast-notification');
-        if (cloneToast) cloneToast.classList.add('translate-y-20', 'opacity-0');
-
-        const stateScript = document.createElement('script');
-        stateScript.setAttribute('data-saved-studio-state', 'true');
-        stateScript.textContent = `window.__SAVED_STUDIO_STATE__ = ${serializedState};`;
-
-        const cloneHead = docClone.querySelector('head');
-        if (cloneHead) {
-          cloneHead.appendChild(stateScript);
-        } else {
-          docClone.insertBefore(stateScript, docClone.firstChild);
-        }
-
-        const htmlContent = '<!DOCTYPE html>\n' + docClone.outerHTML;
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
         const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-        triggerBlobDownload(blob, `GMN_PSI_Content_Studio_${Date.now()}.html`);
-        showToast('File HTML berhasil disimpan dan siap dibuka kapan saja!');
-      } catch (e) {
-        console.error('Save as HTML error:', e);
-        showToast('Gagal menyimpan file HTML: ' + (e.message || 'Terjadi kesalahan'));
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `GMN-PSI-Content-Studio-${state.category}-${Date.now()}.html`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('File HTML Studio beserta seluruh materi berhasil disimpan!');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal menyimpan file HTML.');
       }
     }
 
-    // 16. BOOTSTRAP APPLICATION ON LOAD
+    // BOOTSTRAP
     window.addEventListener('DOMContentLoaded', () => {
       loadBankFromStorage();
-      if (window.__SAVED_STUDIO_STATE__) {
-        const saved = window.__SAVED_STUDIO_STATE__;
-        Object.assign(state, saved);
-        if (saved.slides) state.slides = saved.slides;
-        if (saved.typography) state.typography = Object.assign(state.typography, saved.typography);
-        if (saved.slide2Media) state.slide2Media = Object.assign(state.slide2Media, saved.slide2Media);
-        if (Array.isArray(saved.logos)) {
-          state.logos = saved.logos;
-        } else if (saved.customLogoUrl) {
-          state.logos = [{
-            id: 'logo_migrated_1',
-            name: 'Logo',
-            rawUrl: saved.customLogoRawUrl || saved.customLogoUrl,
-            url: saved.customLogoUrl,
-            transparent: saved.customLogoTransparent !== false,
-            x: saved.logoX ?? 16,
-            y: saved.logoY ?? 14,
-            scalePct: saved.logoScalePct ?? 100
-          }];
-          state.activeLogoId = 'logo_migrated_1';
-        }
-      }
       renderColorSwatches();
-      selectTypographyTarget(state.typography.activeTarget || 'headline');
       syncEditorInputsFromState();
-      setAspectRatio(state.aspectRatio);
-      setLayoutStyle(state.layoutStyle);
-
-      const counterBtn = document.getElementById('toggle-counter');
-      if (counterBtn) {
-        counterBtn.className = state.showCounter
-          ? 'px-2 py-1 rounded-lg text-[10px] font-bold bg-white/10 text-amber-300 border border-amber-500/30 cursor-pointer'
-          : 'px-2 py-1 rounded-lg text-[10px] font-bold bg-obsidian-900 text-gray-500 border border-white/10 cursor-pointer';
-      }
-
-      if (state.slide2Media.type === 'image' && state.slide2Media.url) {
-        document.getElementById('btn-clear-s2-media')?.classList.remove('hidden');
-      }
-
       syncLogoControlsUI();
-      selectActiveSlide(state.activeSlide || 0);
-      generateAllCopy();
-      renderContentBankList();
-      initWaveformScrubber();
       initDraggableLogo();
+      selectActiveSlide(0);
+      generateAllCopy();
+      initWaveformScrubber();
+      drawWaveformCanvas();
     });
   </script>
 </body>
